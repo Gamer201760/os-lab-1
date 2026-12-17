@@ -1,0 +1,526 @@
+\documentclass[12pt, a4paper]{article}
+\input{preamble}
+\usepackage{longtable}
+\setlength{\emergencystretch}{3em}
+
+% ===================== Данные для титульного листа =====================
+\newcommand{\ReportLab}{1}                          % номер лабораторной работы
+\newcommand{\ReportStudent}{А.\,Р.~Нураев}
+\newcommand{\ReportGroup}{М8О-204БВ-25}
+\newcommand{\ReportTeacher}{Е.\,С.~Миронов}
+\newcommand{\ReportDate}{17.12.2026}                % дата сдачи
+\newcommand{\ReportYear}{2026}
+\newcommand{\ReportCourse}{Операционные системы и архитектура компьютера}
+% ========================================================================
+
+\begin{document}
+\input{titlepage}
+
+% ------------------------------------------------------------------------
+\section{Условие}
+
+\textbf{Цель работы:} приобретение практических навыков диагностики работы
+программного обеспечения.
+
+\textbf{Задание:} выбрать стороннее ПО и составить профиль его системных вызовов
+средствами диагностики выбранной ОС. Профиль должен содержать группы найденных
+системных вызовов и указание, для какого функционала ПО они вызывались.
+
+Работа сквозная: в последующих лабораторных работах нужно показать ключевые
+системные вызовы и то, что их использование соответствует варианту. Итоговый
+отчёт формируется по завершении цикла и включает сводную аналитику системных
+вызовов по всему курсу.
+
+% ------------------------------------------------------------------------
+\section{Выбор ПО и средства диагностики}
+
+ОС~-- Debian GNU/Linux 13 (ядро 6.12, x86\_64, glibc~2.41). Средство
+диагностики для *nix~-- \texttt{strace}~6.13: он перехватывает через
+\texttt{ptrace} каждый вход в ядро и выход из него и печатает вызов с
+аргументами и результатом.
+
+Исследуемое ПО~-- текстовый редактор \textbf{GNU nano 8.4}, ближайший аналог
+Notepad из списка задания: открывает файл, принимает ввод с клавиатуры,
+перерисовывает экран, сохраняет файл. Это даёт сразу несколько групп вызовов:
+файловые, терминальные, сигнальные, управление памятью.
+
+\subsection{Сценарий и команды}
+
+Редактор интерактивный, поэтому запускается в псевдотерминале скриптом
+\texttt{scripts/\allowbreak drive\_nano.py} (окно 80$\times$24, \texttt{TERM=xterm-256color}).
+Скрипт выполняет сценарий:
+\begin{enumerate}
+  \item открыть существующий файл \texttt{note.txt} со строкой «Первая строка»;
+  \item перейти в конец строки (клавиша End), набрать «\texttt{Hello from nano}»;
+  \item сохранить (\texttt{\^{}O}, Enter) и выйти (\texttt{\^{}X}).
+\end{enumerate}
+
+\begin{terminal}
+strace -f -s 64 -C -o nano.trace nano --ignorercfiles note.txt
+\end{terminal}
+
+Ключ \texttt{-f}~-- трассировать порождённые потоки и процессы, \texttt{-C}~--
+после трассы напечатать сводку (число вызовов и ошибок по каждому вызову),
+\texttt{--ignorercfiles}~-- не читать \texttt{nanorc}, чтобы профиль не зависел
+от настроек пользователя. В трассе длинный путь рабочего каталога заменён на
+\texttt{<dir>}. Полная трасса~-- в приложении~А.
+
+Для лабораторных работ №2--8 той же командой \texttt{strace -f -c} сняты
+сводки на типовом вводе из соответствующих отчётов (приложение~Б).
+
+% ------------------------------------------------------------------------
+\section{Профиль системных вызовов nano}
+
+За сценарий nano сделал 370 системных вызовов 34 видов, 14 из них завершились
+ошибкой (ожидаемые \texttt{ENOENT} при поиске файлов и \texttt{ENOTTY}/\texttt{EINVAL}
+при проверках). Сводка \texttt{strace -C}:
+
+\begin{terminal}
+% time     seconds  usecs/call     calls    errors syscall
+ 52.15    0.000170           2        69           write
+ 23.01    0.000075           1        65           rt_sigaction
+ 14.42    0.000047           0        60         1 ioctl
+  7.98    0.000026           0        30           read
+  2.45    0.000008           0        21           poll
+  0.00    0.000000           0        18           mmap
+  0.00    0.000000           0        16         6 openat
+  0.00    0.000000           0        15         2 newfstatat
+  0.00    0.000000           0        12           fstat
+  0.00    0.000000           0        10           close
+  ...
+100.00    0.000326           0       370        14 total
+\end{terminal}
+
+Больше всего вызовов приходится на работу с терминалом: \texttt{write} (вывод
+escape-последовательностей на экран), \texttt{ioctl} (режимы терминала),
+\texttt{read}/\texttt{poll} (клавиатура) и \texttt{rt\_sigaction} (временное
+отключение \texttt{SIGTSTP} на время перерисовки). Сама работа с файлом~-- около
+десятка вызовов.
+
+\subsection{Группы вызовов}
+
+\begin{longtable}{|P{4.4cm}|P{1.3cm}|P{8.6cm}|}
+  \caption{Профиль nano по группам}\\ \hline
+  \thead{Вызовы} & \thead{Число} & \thead{Функционал nano} \\ \hline
+  \endfirsthead
+  \hline \thead{Вызовы} & \thead{Число} & \thead{Функционал nano} \\ \hline
+  \endhead
+  \multicolumn{3}{|l|}{\textit{1. Запуск процесса и загрузка библиотек}} \\ \hline
+  \texttt{execve} & 1 & замена образа процесса программой \texttt{/usr/bin/nano} \\ \hline
+  \texttt{access}, \texttt{openat}, \texttt{read}, \texttt{pread64}, \texttt{fstat}, \texttt{close} & $\sim$20 &
+    загрузчик \texttt{ld.so}: \texttt{/etc/ld.so.cache}, чтение ELF-заголовков
+    \texttt{libncursesw}, \texttt{libtinfo}, \texttt{libc} \\ \hline
+  \texttt{arch\_prctl}, \texttt{set\_tid\_address}, \texttt{set\_robust\_list}, \texttt{rseq}, \texttt{prlimit64}, \texttt{getrandom} & 6 &
+    инициализация glibc: TLS (регистр FS), данные для futex и rseq, лимит стека,
+    случайное значение для защиты кучи \\ \hline
+  \multicolumn{3}{|l|}{\textit{2. Управление памятью}} \\ \hline
+  \texttt{mmap}, \texttt{mprotect}, \texttt{munmap} & 24 &
+    отображение сегментов библиотек, RELRO (сегменты после релокации~-- только
+    чтение), снятие отображения кэша \texttt{ld.so.cache} \\ \hline
+  \texttt{brk} & 5 & рост кучи: буфер файла, структуры ncurses \\ \hline
+  \multicolumn{3}{|l|}{\textit{3. Локаль и описание терминала}} \\ \hline
+  \texttt{openat}, \texttt{newfstatat}, \texttt{access} &
+    $\sim$15 &
+    \texttt{locale-archive}, \texttt{gconv-modules.cache}, поиск переводов
+    \texttt{nano.mo} (6 раз \texttt{ENOENT}~-- английская локаль), поиск
+    \texttt{terminfo} для \texttt{xterm-256color} в \texttt{\textasciitilde/.terminfo},
+    \texttt{/etc/terminfo}, \texttt{/usr/share/terminfo} \\ \hline
+  \texttt{getuid}, \texttt{getgid}, \texttt{geteuid}, \texttt{getegid}, \texttt{setfsuid}, \texttt{setfsgid} & 8 &
+    ncurses открывает \texttt{terminfo} с правами реального пользователя
+    (защита на случай setuid-программы) \\ \hline
+  \multicolumn{3}{|l|}{\textit{4. Терминал}} \\ \hline
+  \texttt{ioctl(TCGETS/\allowbreak TCSETS/\allowbreak TCSETSW)} & 57 &
+    чтение и смена режима терминала: сброс \texttt{ICANON} и \texttt{ECHO}
+    (посимвольный ввод без эха), отключение \texttt{ICRNL}, \texttt{IXON},
+    \texttt{ISIG}; восстановление исходного режима при выходе \\ \hline
+  \texttt{ioctl(TIOCGWINSZ)} & 2 & размер окна (24$\times$80) для разметки экрана \\ \hline
+  \texttt{fcntl(0, F\_GETFL/F\_SETFL)} & 2 & режим дескриптора ввода \\ \hline
+  \texttt{write(1, ...)} & 68 & вывод escape-последовательностей: очистка экрана,
+    позиционирование курсора, инверсные заголовок и строка состояния
+    («\texttt{Modified}», «\texttt{[ Writing... ]}»), альтернативный буфер экрана \\ \hline
+  \multicolumn{3}{|l|}{\textit{5. Ввод с клавиатуры}} \\ \hline
+  \texttt{read(0, ..., 1)} & 21 & чтение нажатых клавиш по одному байту \\ \hline
+  \texttt{poll(\{fd=0\}, 1, 0)} & 21 & неблокирующая проверка, есть ли ещё ввод:
+    так nano отличает одиночный \texttt{ESC} от escape-последовательности
+    клавиши и группирует перерисовку, пока ввод не кончится \\ \hline
+  \multicolumn{3}{|l|}{\textit{6. Сигналы}} \\ \hline
+  \texttt{rt\_sigaction} & 65 & обработчики \texttt{SIGWINCH} (смена размера окна),
+    \texttt{SIGINT}, \texttt{SIGTERM}, \texttt{SIGTSTP}; вокруг каждой перерисовки
+    \texttt{SIGTSTP} временно ставится в \texttt{SIG\_IGN}, чтобы \texttt{\^{}Z}
+    не прервал вывод на середине \\ \hline
+  \texttt{rt\_sigprocmask} & 8 & блокировка \texttt{SIGWINCH} на время чтения и
+    записи файла \\ \hline
+  \multicolumn{3}{|l|}{\textit{7. Работа с редактируемым файлом}} \\ \hline
+  \texttt{newfstatat}, \texttt{getcwd}, \texttt{readlink}, \texttt{access} & $\sim$15 &
+    проверка, что файл существует и обычный, построение полного пути
+    (\texttt{readlink} с \texttt{EINVAL}~-- не символическая ссылка), право
+    записи (\texttt{access(W\_OK)})~-- иначе в заголовке будет «View» \\ \hline
+  \texttt{openat(O\_RDONLY)}, \texttt{fstat}, \texttt{read}, \texttt{close} & 5 &
+    чтение файла в буфер \\ \hline
+  \texttt{openat(O\_WRONLY|\allowbreak O\_CREAT|\allowbreak O\_TRUNC)}, \texttt{write}, \texttt{fsync}, \texttt{close} & 4 &
+    сохранение: файл перезаписывается целиком одним \texttt{write}, \texttt{fsync}
+    сбрасывает данные на диск до сообщения о записи \\ \hline
+  \multicolumn{3}{|l|}{\textit{8. Завершение}} \\ \hline
+  \texttt{exit\_group} & 1 & завершение процесса после восстановления терминала \\ \hline
+\end{longtable}
+
+\subsection{Ключевые фрагменты трассы}
+
+\textbf{Перевод терминала в «сырой» режим.} ncurses читает текущие атрибуты и
+снимает флаги построчного ввода: \texttt{ICANON} (ввод по строкам) и
+\texttt{ECHO} (эхо символов ядром~-- теперь символы рисует сам nano).
+
+\begin{terminal}
+ioctl(1, TCSETSW, {c_iflag=IXON, ..., c_lflag=ISIG|ECHO|ECHOE|ECHOK|IEXTEN|ECHOCTL|ECHOKE, ...}) = 0
+ioctl(1, TCSETSW, {c_iflag=IXON, ..., c_lflag=ISIG|ECHOE|ECHOK|IEXTEN|ECHOCTL|ECHOKE, ...}) = 0
+rt_sigaction(SIGTSTP, {sa_handler=0x7f3d12e880b0, ..., sa_flags=SA_RESTORER|SA_RESTART, ...}, NULL, 8) = 0
+rt_sigaction(SIGINT,  {sa_handler=0x7f3d12e87fc0, ...}, NULL, 8) = 0
+rt_sigaction(SIGWINCH, {sa_handler=0x7f3d12e87fa0, ...}, NULL, 8) = 0
+\end{terminal}
+
+\textbf{Открытие и чтение файла.} Файл читается блоками по 4096 байт до
+возврата 0 (конец файла). На время чтения блокируется \texttt{SIGWINCH}, чтобы
+обработчик изменения размера окна не перерисовал экран посреди загрузки.
+
+\begin{terminal}
+openat(AT_FDCWD, "<dir>/note.txt", O_RDONLY) = 3
+rt_sigprocmask(SIG_BLOCK, [WINCH], NULL, 8) = 0
+fstat(3, {st_mode=S_IFREG|0664, st_size=26, ...}) = 0
+read(3, "\320\237\320\265\321\200\320\262\320\260\321\217 \321\201\321\202\321\200\320\276\320\272\320\260\n", 4096) = 26
+read(3, "", 4096)               = 0
+rt_sigprocmask(SIG_UNBLOCK, [WINCH], NULL, 8) = 0
+close(3)                        = 0
+access("note.txt", W_OK)        = 0
+\end{terminal}
+
+\textbf{Ввод текста.} Каждая клавиша~-- \texttt{read} одного байта, после него
+\texttt{poll} с нулевым тайм-аутом: если ввод ещё есть, nano сначала дочитывает
+его и только потом перерисовывает экран одним пакетом \texttt{write}.
+
+\begin{terminal}
+read(0, " ", 1)                 = 1
+poll([{fd=0, events=POLLIN}], 1, 0) = 1 ([{fd=0, revents=POLLIN}])
+read(0, "f", 1)                 = 1
+poll([{fd=0, events=POLLIN}], 1, 0) = 1 ([{fd=0, revents=POLLIN}])
+read(0, "r", 1)                 = 1
+...
+write(1, "\33[1;71H", 7)        = 7
+write(1, "\33(B\33[0;7mModified", 17) = 17
+\end{terminal}
+
+\textbf{Сохранение (\texttt{\^{}O}).} nano не создаёт временный файл, а
+перезаписывает исходный: \texttt{O\_TRUNC} обнуляет его, затем одна запись всего
+буфера и \texttt{fsync}. После этого \texttt{newfstatat} фиксирует новый размер
+(41 байт) для проверки внешних изменений при следующем сохранении.
+
+\begin{terminal}
+openat(AT_FDCWD, "note.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3
+fcntl(3, F_GETFL)               = 0x8001 (flags O_WRONLY|O_LARGEFILE)
+write(1, "\33(B\33[0;7m[ Writing... ]\33(B\33[m\33[K", 32) = 32
+fstat(3, {st_mode=S_IFREG|0664, st_size=0, ...}) = 0
+write(3, "\320\237...\320\260Hello from nano\n", 41) = 41
+fsync(3)                        = 0
+close(3)                        = 0
+newfstatat(AT_FDCWD, "note.txt", {st_mode=S_IFREG|0664, st_size=41, ...}, 0) = 0
+\end{terminal}
+
+\textbf{Выход (\texttt{\^{}X}).} Возврат из альтернативного буфера экрана
+(\texttt{\textbackslash 33[?1049l}) и восстановление исходного режима
+терминала~-- иначе оболочка осталась бы без эха и построчного ввода.
+
+\begin{terminal}
+read(0, "\30", 1)               = 1
+write(1, "\33[24;1H\33[?1049l\33[23;0;0t\r\33[?1l\33>", 32) = 32
+ioctl(1, TCSETSW, {c_iflag=ICRNL|IXON, ..., c_lflag=ISIG|ICANON|ECHO|ECHOE|ECHOK|IEXTEN|ECHOCTL|ECHOKE, ...}) = 0
+exit_group(0)                   = ?
+\end{terminal}
+
+% ------------------------------------------------------------------------
+\section{Системные вызовы в лабораторных работах курса}
+
+Ниже для каждой работы курса~-- ключевые системные вызовы и подтверждение
+трассой, что они соответствуют заданию и варианту. Полные трассы приведены
+в отчётах соответствующих работ, сводки \texttt{strace -c}~-- в приложении~Б.
+
+\subsection{ЛР №2. Процессы и каналы (вариант 16)}
+
+Задание: родитель передаёт строки ребёнку через \texttt{pipe1}, ребёнок
+пишет строки с «.»/«;» на конце в файл, об ошибках сообщает через \texttt{pipe2}.
+Ребёнок~-- отдельная программа.
+
+\begin{terminal}
+2377499 pipe2([3, 4], 0)                = 0
+2377499 pipe2([5, 6], 0)                = 0
+2377499 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, ...) = 2377500
+2377500 dup2(3, 0)                      = 0
+2377500 dup2(6, 3)                      = 3
+2377500 execve("./child", ["./child", "result.txt"], ...) = 0
+2377499 pselect6(6, [5], [4], NULL, NULL, NULL) = 1 (out [4])
+2377499 write(4, "\320\255\321\202\320\276 ...", 167) = 167
+2377499 close(4)                        = 0
+\end{terminal}
+
+Соответствие варианту: два канала~-- два \texttt{pipe2}; отдельный процесс~--
+\texttt{clone} без \texttt{CLONE\_VM}; отдельная программа~-- \texttt{execve}
+с именем файла в аргументах; концы каналов переносятся на дескрипторы 0 и 3
+вызовом \texttt{dup2}. \texttt{pselect6} снимает взаимоблокировку при
+одновременной записи в \texttt{pipe1} и чтении \texttt{pipe2}, закрытие
+\texttt{pipe1} даёт ребёнку EOF, \texttt{wait4} собирает его код завершения.
+
+\subsection{ЛР №3. Потоки (вариант 17)}
+
+Задание: найти минимум и максимум большого массива в \texttt{t} потоках.
+Трасса \texttt{strace -f ./minmax -n 10000000 -t 4}:
+
+\begin{terminal}
+2419311 mmap(NULL, 40001536, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f1d61e30000
+2419311 mmap(NULL, 8392704, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, -1, 0) = 0x7f1d6162f000
+2419311 mprotect(0x7f1d61630000, 8388608, PROT_READ|PROT_WRITE) = 0
+2419311 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|
+               CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, ...,
+               stack=0x7f1d6162f000, stack_size=0x7fff80, ...} => {parent_tid=[2419312]}, 88) = 2419312
+...                                                    (ещё два clone3: 2419313, 2419314)
+2419312 futex(0x7ffe2a692bd4, FUTEX_WAIT_PRIVATE, 0, NULL <unfinished ...>
+2419313 futex(0x7ffe2a692bd4, FUTEX_WAIT_PRIVATE, 0, NULL <unfinished ...>
+2419311 futex(0x7ffe2a692bd4, FUTEX_WAIT_PRIVATE, 0, NULL <unfinished ...>
+2419314 futex(0x7ffe2a692bd4, FUTEX_WAKE_PRIVATE, 2147483647 <unfinished ...>
+2419314 <... futex resumed>)            = 3
+2419311 futex(0x7f1d61e2f990, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 2419312, NULL, ...)
+2419312 madvise(0x7f1d6162f000, 8368128, MADV_DONTNEED) = 0
+2419312 exit(0)                         = ?
+\end{terminal}
+
+Соответствие варианту: массив из $10^7$ \texttt{int}~-- один анонимный
+\texttt{mmap} на 40~МБ (malloc больших блоков идёт мимо \texttt{brk}). При
+\texttt{-t 4} создано ровно 3 рабочих потока (\texttt{clone3}), четвёртый~--
+основной. Флаги \texttt{CLONE\_VM|CLONE\_THREAD}~-- общее адресное
+пространство и общий PID: в отличие от \texttt{fork} массив не копируется.
+Каждому потоку выделяется стек 8~МБ с защитной страницей (\texttt{mmap
+PROT\_NONE} + \texttt{mprotect} всего, кроме первой страницы). Барьер
+\texttt{pthread\_barrier\_wait}~-- три \texttt{FUTEX\_WAIT} на одном адресе и
+один \texttt{FUTEX\_WAKE}, который будит 3 потока, последний пришедший к
+барьеру. \texttt{pthread\_join}~-- \texttt{FUTEX\_WAIT} на \texttt{tid}
+потока, который ядро обнуляет при выходе (\texttt{CLONE\_CHILD\_CLEARTID}).
+Замер времени \texttt{clock\_gettime} в трассе не виден: он выполняется
+в vDSO без входа в ядро.
+
+\subsection{ЛР №4. Отображаемые файлы и сигналы (вариант 16)}
+
+Задание то же, что в ЛР №2, но обмен через memory-mapped file и сигналы.
+
+\begin{terminal}
+902459 openat(AT_FDCWD, "/dev/shm/os-laba4-902459", O_RDWR|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC, 0600) = 3
+902459 ftruncate(3, 8320)               = 0
+902459 mmap(NULL, 8320, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0) = 0x7f17b1b1d000
+902459 rt_sigprocmask(SIG_BLOCK, [USR1 CHLD], [], 8) = 0
+902459 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, ...) = 902460
+902460 execve("./child", ["./child", "result.txt", "/os-laba4-902459"], ...) = 0
+902460 mmap(NULL, 8320, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0) = 0x7f19b5c78000
+902459 kill(902460, SIGUSR1)            = 0
+902459 rt_sigsuspend([], 8 <unfinished ...>
+902460 kill(902459, SIGUSR1)            = 0
+902459 <... rt_sigsuspend resumed>)     = ? ERESTARTNOHAND
+...
+902459 unlink("/dev/shm/os-laba4-902459") = 0
+\end{terminal}
+
+Соответствие варианту: \texttt{shm\_open} = \texttt{openat} в tmpfs
+\texttt{/dev/shm}, размер задаётся \texttt{ftruncate}, оба процесса
+отображают файл с \texttt{MAP\_SHARED}. Сами строки через ядро не идут~--
+в сводке 15 \texttt{read} и 4 \texttt{write} против 19 и 6 в ЛР №2 при том же
+вводе. Синхронизация~-- пинг-понг \texttt{kill(SIGUSR1)}/\texttt{rt\_sigsuspend}
+(в сводке по 7 \texttt{kill}, \texttt{rt\_sigsuspend} и \texttt{rt\_sigreturn}~--
+по одному на каждый обработанный сигнал); маска блокируется до \texttt{clone}, чтобы не потерять сигнал.
+
+\subsection{ЛР №5. Динамические библиотеки (вариант 31)}
+
+Задание: контракты №6 (\texttt{E}) и №7 (\texttt{Square}); программа №1
+связана с библиотекой при компоновке, программа №2 загружает \texttt{./libimpl1.so}
+и \texttt{./libimpl2.so} через \texttt{dlopen}.
+
+\begin{terminal}
+openat(AT_FDCWD, "./libimpl1.so", O_RDONLY|O_CLOEXEC) = 3
+mmap(NULL, 16408, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7fe7fc266000
+mmap(0x7fe7fc267000, 4096, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1000) = 0x7fe7fc267000
+close(3)                                = 0
+openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3
+mprotect(0x7fe7fc269000, 4096, PROT_READ) = 0
+write(1, "E(10) = 2.5937424\n", 18)     = 18
+openat(AT_FDCWD, "./libimpl2.so", O_RDONLY|O_CLOEXEC) = 3      (команда «0»)
+munmap(0x7fe7fc266000, 16408)           = 0                    (dlclose libimpl1)
+write(1, "E(10) = 2.7182817\n", 18)     = 18
+\end{terminal}
+
+Соответствие варианту: \texttt{dlopen}/\texttt{dlsym}/\texttt{dlclose}~--
+функции glibc, не системные вызовы; в ядре они сводятся к
+\texttt{openat}+\texttt{mmap}+\texttt{mprotect} при загрузке и \texttt{munmap}
+при выгрузке. Программа №1 делает то же самое, но загрузчиком до \texttt{main}
+и с перебором каталогов \texttt{RUNPATH} (3 неудачных \texttt{openat}),
+программа №2~-- по точному относительному пути. Результаты \texttt{E(10)}
+двух реализаций ($(1+1/x)^x$ и ряд Тейлора) различаются, что подтверждает
+смену библиотеки.
+
+\subsection{ЛР №6--8. Распределённая система на ZeroMQ (вариант 24)}
+
+Задание: дерево вычислительных узлов (топология~2), поиск подстроки
+(команды~4), \texttt{heartbit} (проверка~3), сервер сообщений~-- ZeroMQ.
+
+\begin{terminal}
+3313130 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, ...) = 3313131
+3313131 prctl(PR_SET_PDEATHSIG, SIGTERM) = 0
+3313131 execve(".../src/compute", [".../src/compute", "1", "/tmp/os68_3313130_", "0"], ...) = 0
+3313131 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC, 0) = 9
+3313131 bind(9, {sa_family=AF_UNIX, sun_path="/tmp/os68_3313130_1"}, 21) = 0
+3313131 listen(9, 100)                  = 0
+3313135 connect(9, {sa_family=AF_UNIX, sun_path="/tmp/os68_3313130_1"}, 21) = 0
+3313133 accept4(9, NULL, NULL, SOCK_CLOEXEC) = 10
+3313135 sendto(9, "\x00\x37\x03...abracadabraabra", 57, ...) = 57
+3313130 write(1, "Ok:2: 0;7\n", 10) = 10
+3313130 kill(3313131, SIGTERM)          = 0
+3313131 unlink("/tmp/os68_3313130_1") = 0
+\end{terminal}
+
+Соответствие варианту: каждый узел~-- отдельный процесс (\texttt{clone} +
+\texttt{execve}), узел 2 порождается узлом 1~-- дерево. Транспорт
+\texttt{ipc://} ZeroMQ~-- unix-domain сокеты (\texttt{socket}/\texttt{bind}/
+\texttt{listen}/\texttt{accept4}/\texttt{connect}), сообщения~--
+\texttt{sendto}/\texttt{recvfrom} с кадрами ZMTP. Фоновые потоки ZeroMQ
+и \texttt{std::async}~-- 7 вызовов \texttt{clone3}, их события~--
+\texttt{epoll\_wait} и \texttt{eventfd2}. Асинхронный ввод~-- \texttt{poll}
+по сокетам и \texttt{stdin} (932 вызова: самый частый вызов курса).
+\texttt{heartbit}~-- периодические \texttt{sendto} и \texttt{clock\_nanosleep};
+\texttt{kill(pid, 0)}~-- проверка, жив ли процесс узла. \texttt{prctl(PR\_SET\_PDEATHSIG)}
+гарантирует, что после \texttt{kill -9} родителя дочерние узлы не останутся
+сиротами.
+
+% ------------------------------------------------------------------------
+\section{Сводная аналитика}
+
+\subsection{Матрица вызовов}
+
+Число вызовов по каждой программе получено \texttt{strace -f -c} (с
+дочерними процессами и потоками). \texttt{exit} и \texttt{exit\_group} в
+сводку \texttt{strace -c} не попадают: они не возвращают управление.
+
+\input{inc/matrix}
+
+\subsection{Сопоставление по темам}
+
+\begin{table}[H]
+  \caption{Как ядро обслуживает механизмы курса}
+  \begin{tabularx}{\linewidth}{|P{3.4cm}|P{4.6cm}|L|}
+    \hline
+    \thead{Механизм} & \thead{Системные вызовы} & \thead{Наблюдение} \\ \hline
+    Процесс (\texttt{fork}) & \texttt{clone(SIGCHLD)} без \texttt{CLONE\_VM}, \texttt{execve}, \texttt{wait4} &
+      ЛР №2, 4, 6--8: отдельное адресное пространство, данные между процессами
+      только через ядро или общие страницы \\ \hline
+    Поток (\texttt{pthread\_\allowbreak create}) & \texttt{clone3(CLONE\_VM|\allowbreak CLONE\_THREAD)}, \texttt{mmap} стека, \texttt{futex} &
+      ЛР №3, 6--8 и nano (1 \texttt{futex} в glibc): общая память, синхронизация
+      в ядре только при реальном ожидании \\ \hline
+    Канал & \texttt{pipe2}, \texttt{read}, \texttt{write}, \texttt{close}, \texttt{dup2} &
+      ЛР №2: каждый байт данных дважды проходит через ядро \\ \hline
+    Общая память & \texttt{openat(}\allowbreak\texttt{"/dev/shm/...")}, \texttt{ftruncate}, \texttt{mmap(MAP\_SHARED)}, \texttt{unlink} &
+      ЛР №4: данные через ядро не идут, ядро нужно только для уведомлений \\ \hline
+    Сигналы & \texttt{rt\_sigaction}, \texttt{rt\_sigprocmask}, \texttt{kill}, \texttt{rt\_sigsuspend}, \texttt{rt\_sigreturn} &
+      ЛР №4~-- средство синхронизации; ЛР №6--8~-- завершение узлов; nano~--
+      защита перерисовки и реакция на размер окна \\ \hline
+    Сокеты & \texttt{socket}, \texttt{bind}, \texttt{listen}, \texttt{accept4}, \texttt{connect}, \texttt{sendto}, \texttt{recvfrom} &
+      ЛР №6--8: ZeroMQ \texttt{ipc://} поверх \texttt{AF\_UNIX} \\ \hline
+    Мультиплекси\-рование & \texttt{pselect6}, \texttt{poll}, \texttt{epoll\_wait} &
+      ЛР №2~-- \texttt{select} на 3 дескриптора; ЛР №6--8~-- \texttt{zmq\_poll}
+      и \texttt{epoll} внутри ZeroMQ; nano~-- \texttt{poll} с нулевым тайм-аутом \\ \hline
+    Динамические библиотеки & \texttt{openat}, \texttt{mmap}, \texttt{mprotect}, \texttt{munmap} &
+      ЛР №5 и запуск любой программы: \texttt{dlopen} и \texttt{ld.so} не
+      имеют собственных системных вызовов \\ \hline
+    Терминал & \texttt{ioctl(TCGETS/\allowbreak TCSETS/\allowbreak TIOCGWINSZ)} &
+      nano: 60 вызовов; в ЛР №2--5~-- по одному \texttt{ioctl(TCGETS)}
+      от \texttt{stdio} с ошибкой \texttt{ENOTTY} (вывод не в терминал) \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Выводы по статистике}
+
+\begin{itemize}
+  \item Общее ядро у всех программ~-- запуск через \texttt{execve} и загрузку
+        \texttt{libc}: \texttt{openat}, \texttt{read}, \texttt{pread64},
+        \texttt{fstat}, \texttt{mmap}, \texttt{mprotect}, \texttt{close},
+        \texttt{arch\_prctl}, \texttt{set\_tid\_address}, \texttt{set\_robust\_list},
+        \texttt{rseq}, \texttt{prlimit64}, \texttt{getrandom}, \texttt{brk}.
+        Это около 40--60 вызовов, у ЛР №5 (64 вызова всего) это почти весь профиль.
+  \item Отличие между работами задаёт механизм варианта: \texttt{pipe2} и
+        \texttt{pselect6} есть только в ЛР №2, \texttt{clone3}/\texttt{futex}~--
+        в ЛР №3, \texttt{ftruncate}/\texttt{rt\_sigsuspend}~-- в ЛР №4,
+        сокеты~-- в ЛР №6--8.
+  \item При одинаковом вводе переход от каналов (ЛР №2) к общей памяти (ЛР №4)
+        уменьшил число \texttt{read}/\texttt{write}, но добавил \texttt{kill}
+        и \texttt{rt\_sigsuspend} на каждое сообщение~-- ядро перестало
+        копировать данные, но осталось нужным для уведомлений.
+  \item Самая «тяжёлая» по числу вызовов~-- ЛР №6--8 (3352 вызова, 55 видов):
+        ZeroMQ держит фоновые потоки с \texttt{epoll}, а управляющий узел
+        опрашивает сокеты \texttt{poll}. Это плата за асинхронность и
+        проверку доступности.
+  \item Часть библиотечных функций системными вызовами не являются или
+        выполняются без входа в ядро: \texttt{dlopen}/\texttt{dlsym},
+        \texttt{clock\_gettime} (vDSO), захват свободного мьютекса и проход
+        барьера последним потоком без ожидания (\texttt{futex} только при
+        конфликте).
+\end{itemize}
+
+% ------------------------------------------------------------------------
+\section{Выводы}
+
+Составлен профиль системных вызовов редактора GNU nano: 370 вызовов 34 видов,
+разбитых на 8 групп~-- запуск и загрузка библиотек, память, локаль и
+\texttt{terminfo}, терминал, ввод с клавиатуры, сигналы, работа с файлом,
+завершение. Основную часть составляет обслуживание терминала (\texttt{write},
+\texttt{ioctl}, \texttt{read}/\texttt{poll}, \texttt{rt\_sigaction}), сама работа
+с файлом~-- около десятка вызовов: \texttt{openat}/\texttt{read} при открытии,
+\texttt{openat(O\_TRUNC)}/\texttt{write}/\texttt{fsync} при сохранении.
+
+Для лабораторных работ №2--8 показано, что ключевые системные вызовы
+соответствуют варианту: каналы~-- \texttt{pipe2}/\texttt{dup2}/\texttt{pselect6},
+потоки~-- \texttt{clone3} с \texttt{CLONE\_VM} и \texttt{futex}, отображаемые
+файлы~-- \texttt{mmap(MAP\_SHARED)} и сигналы \texttt{kill}/\texttt{rt\_sigsuspend},
+динамические библиотеки~-- \texttt{openat}/\texttt{mmap}/\texttt{munmap},
+распределённая система~-- unix-сокеты ZeroMQ, \texttt{poll}/\texttt{epoll}.
+Сводная матрица показывает общий для всех программ слой запуска процесса и
+отличающийся слой, который определяется механизмом взаимодействия варианта.
+
+% ------------------------------------------------------------------------
+\appendixsection{А}{Полная трасса nano}
+
+\begin{listingblock}{Вывод strace -f -s 64 nano --ignorercfiles note.txt}
+\inputterminal{inc/nano_strace.txt}
+\end{listingblock}
+
+\appendixsection{Б}{Сводки strace -c}
+
+\begin{listingblock}{nano}
+\inputterminal{inc/count_nano.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №2: strace -f -c ./parent}
+\inputterminal{inc/count_c2.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №3: strace -f -c ./minmax -n 10000000 -t 4}
+\inputterminal{inc/count_c3.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №4: strace -f -c ./parent}
+\inputterminal{inc/count_c4.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №5: strace -f -c ./prog1}
+\inputterminal{inc/count_c5a.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №5: strace -f -c ./prog2}
+\inputterminal{inc/count_c5b.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №6--8: strace -f -c ./control}
+\inputterminal{inc/count_c68.txt}
+\end{listingblock}
+
+\end{document}

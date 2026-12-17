@@ -1,0 +1,63 @@
+\begin{longtable}{|l|r|r|r|r|r|r|r|}
+\caption{Число вызовов по программам (\texttt{strace -f -c}); «--»~-- вызова нет}\\ \hline
+\thead{Вызов} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{nano}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР2}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР3}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР4}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР5\,№1}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР5\,№2}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР6--8}} \\ \hline
+\endfirsthead
+\hline \thead{Вызов} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{nano}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР2}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР3}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР4}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР5\,№1}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР5\,№2}} & \multicolumn{1}{c|}{\cellcolor{gray!20}\textbf{ЛР6--8}} \\ \hline
+\endhead
+\multicolumn{8}{|l|}{\textit{Процессы и потоки}} \\ \hline
+\texttt{execve} & 1 & 2 & 1 & 2 & 1 & 1 & 3 \\ \hline
+\texttt{clone} & -- & 1 & -- & 1 & -- & -- & 2 \\ \hline
+\texttt{clone3} & -- & -- & 3 & -- & -- & -- & 7 \\ \hline
+\texttt{wait4} & -- & 1 & -- & 1 & -- & -- & -- \\ \hline
+\texttt{prctl} & -- & -- & -- & -- & -- & -- & 8 \\ \hline
+\texttt{getpid} & -- & 1 & -- & 2 & -- & -- & 775 \\ \hline
+\texttt{getppid} & -- & -- & -- & 1 & -- & -- & 2 \\ \hline
+\multicolumn{8}{|l|}{\textit{Память}} \\ \hline
+\texttt{mmap} & 18 & 16 & 12 & 18 & 16 & 21 & 268 \\ \hline
+\texttt{munmap} & 1 & 2 & 2 & 4 & 1 & 5 & 15 \\ \hline
+\texttt{mprotect} & 5 & 6 & 6 & 6 & 5 & 6 & 70 \\ \hline
+\texttt{brk} & 5 & 6 & 3 & 4 & 3 & 3 & 11 \\ \hline
+\texttt{madvise} & -- & -- & 3 & -- & -- & -- & 7 \\ \hline
+\texttt{ftruncate} & -- & -- & -- & 1 & -- & -- & -- \\ \hline
+\multicolumn{8}{|l|}{\textit{Файлы и каталоги}} \\ \hline
+\texttt{openat} & 16 & 5 & 2 & 7 & 7 & 6 & 106 \\ \hline
+\texttt{close} & 10 & 13 & 2 & 7 & 4 & 6 & 95 \\ \hline
+\texttt{read} & 30 & 19 & 1 & 15 & 5 & 6 & 164 \\ \hline
+\texttt{write} & 69 & 6 & 1 & 4 & 3 & 6 & 94 \\ \hline
+\texttt{pread64} & 2 & 4 & 2 & 4 & 2 & 2 & 6 \\ \hline
+\texttt{fstat} & 12 & 6 & 3 & 6 & 6 & 8 & 68 \\ \hline
+\texttt{newfstatat} & 15 & -- & -- & -- & 2 & -- & 42 \\ \hline
+\texttt{access} & 5 & 2 & 1 & 2 & 1 & 1 & 32 \\ \hline
+\texttt{unlink} & -- & -- & -- & 1 & -- & -- & 6 \\ \hline
+\texttt{getcwd} & 4 & -- & -- & -- & -- & 2 & -- \\ \hline
+\texttt{readlink} & 3 & -- & -- & -- & -- & -- & 2 \\ \hline
+\texttt{fsync} & 1 & -- & -- & -- & -- & -- & -- \\ \hline
+\texttt{fcntl} & 4 & 1 & -- & -- & -- & -- & 64 \\ \hline
+\texttt{dup2} & -- & 3 & -- & -- & -- & -- & -- \\ \hline
+\multicolumn{8}{|l|}{\textit{Межпроцессное взаимодействие}} \\ \hline
+\texttt{pipe2} & -- & 2 & -- & -- & -- & -- & -- \\ \hline
+\texttt{socket} & -- & -- & -- & -- & -- & -- & 4 \\ \hline
+\texttt{bind} & -- & -- & -- & -- & -- & -- & 2 \\ \hline
+\texttt{listen} & -- & -- & -- & -- & -- & -- & 2 \\ \hline
+\texttt{connect} & -- & -- & -- & -- & -- & -- & 2 \\ \hline
+\texttt{accept4} & -- & -- & -- & -- & -- & -- & 2 \\ \hline
+\texttt{sendto} & -- & -- & -- & -- & -- & -- & 37 \\ \hline
+\texttt{recvfrom} & -- & -- & -- & -- & -- & -- & 48 \\ \hline
+\texttt{eventfd2} & -- & -- & -- & -- & -- & -- & 13 \\ \hline
+\multicolumn{8}{|l|}{\textit{Сигналы}} \\ \hline
+\texttt{rt\_sigaction} & 65 & -- & 1 & 3 & -- & -- & 10 \\ \hline
+\texttt{rt\_sigprocmask} & 8 & 3 & 13 & 5 & -- & -- & 49 \\ \hline
+\texttt{rt\_sigsuspend} & -- & -- & -- & 7 & -- & -- & -- \\ \hline
+\texttt{rt\_sigreturn} & -- & -- & -- & 7 & -- & -- & 2 \\ \hline
+\texttt{kill} & -- & -- & -- & 7 & -- & -- & 28 \\ \hline
+\multicolumn{8}{|l|}{\textit{Ожидание и синхронизация}} \\ \hline
+\texttt{pselect6} & -- & 5 & -- & -- & -- & -- & -- \\ \hline
+\texttt{poll} & 21 & -- & -- & -- & -- & -- & 932 \\ \hline
+\texttt{epoll\_wait} & -- & -- & -- & -- & -- & -- & 126 \\ \hline
+\texttt{futex} & 1 & -- & 5 & -- & -- & -- & 11 \\ \hline
+\texttt{clock\_nanosleep} & -- & -- & -- & -- & -- & -- & 18 \\ \hline
+\multicolumn{8}{|l|}{\textit{Терминал}} \\ \hline
+\texttt{ioctl} & 60 & 1 & 1 & 1 & 1 & 1 & -- \\ \hline
+\textbf{Всего вызовов} & 370 & 118 & 74 & 128 & 64 & 80 & 3352 \\ \hline
+\textbf{Разных вызовов} & 34 & 27 & 24 & 30 & 21 & 20 & 55 \\ \hline
+\end{longtable}
