@@ -351,38 +351,37 @@ $\leftarrow$ ведёт от функции с вызовом к месту, о�
 
 \subsection{ЛР №3. Потоки (вариант 17)}
 
-Задание: найти минимум и максимум большого массива в \texttt{t} потоках.
-Трасса \texttt{strace -f ./minmax -n 10000000 -t 4}:
+Задание: найти минимум и максимум большого массива в \texttt{p} потоках.
+Трасса \texttt{strace -f ./main 4 10000000}:
 
 \begin{terminal}
-2419311 mmap(NULL, 40001536, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f1d61e30000
-2419311 mmap(NULL, 8392704, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, -1, 0) = 0x7f1d6162f000
-2419311 mprotect(0x7f1d61630000, 8388608, PROT_READ|PROT_WRITE) = 0
-2419311 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|
+1146323 mmap(NULL, 40001536, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f9419a4b000
+1146323 mmap(NULL, 8392704, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, -1, 0) = 0x7f941924a000
+1146323 mprotect(0x7f941924b000, 8388608, PROT_READ|PROT_WRITE) = 0
+1146323 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|
                CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, ...,
-               stack=0x7f1d6162f000, stack_size=0x7fff80, ...} => {parent_tid=[2419312]}, 88) = 2419312
-...                                                    (ещё два clone3: 2419313, 2419314)
-2419312 futex(0x7ffe2a692bd4, FUTEX_WAIT_PRIVATE, 0, NULL <unfinished ...>
-2419313 futex(0x7ffe2a692bd4, FUTEX_WAIT_PRIVATE, 0, NULL <unfinished ...>
-2419311 futex(0x7ffe2a692bd4, FUTEX_WAIT_PRIVATE, 0, NULL <unfinished ...>
-2419314 futex(0x7ffe2a692bd4, FUTEX_WAKE_PRIVATE, 2147483647 <unfinished ...>
-2419314 <... futex resumed>)            = 3
-2419311 futex(0x7f1d61e2f990, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 2419312, NULL, ...)
-2419312 madvise(0x7f1d6162f000, 8368128, MADV_DONTNEED) = 0
-2419312 exit(0)                         = ?
+               stack=0x7f941924a000, stack_size=0x7fff80, ...} => {parent_tid=[1146335]}, 88) = 1146335
+...                                                    (ещё три clone3: 1146336, 1146337, 1146338)
+1146323 futex(0x7f9419a4a990, FUTEX_WAIT_BITSET|FUTEX_CLOCK_REALTIME, 1146335, NULL, ...)
+1146335 madvise(0x7f941924a000, 8368128, MADV_DONTNEED) = 0
+1146335 exit(0)                         = ?
+1146323 <... futex resumed>)            = 0
+...                                                    (ещё три пары futex -- exit)
+1146323 munmap(0x7f9419a4b000, 40001536) = 0
 \end{terminal}
 
-Соответствие варианту: массив из $10^7$ \texttt{int}~-- один анонимный
+Соответствие варианту: массив из $10^7$ \texttt{int32\_t}~-- один анонимный
 \texttt{mmap} на 40~МБ (malloc больших блоков идёт мимо \texttt{brk}). При
-\texttt{-t 4} создано ровно 3 рабочих потока (\texttt{clone3}), четвёртый~--
-основной. Флаги \texttt{CLONE\_VM|CLONE\_THREAD}~-- общее адресное
+$p = 4$ создано ровно 4 рабочих потока (\texttt{clone3}), основной поток только
+ждёт их. Флаги \texttt{CLONE\_VM|CLONE\_THREAD}~-- общее адресное
 пространство и общий PID: в отличие от \texttt{fork} массив не копируется.
 Каждому потоку выделяется стек 8~МБ с защитной страницей (\texttt{mmap
-PROT\_NONE} + \texttt{mprotect} всего, кроме первой страницы). Барьер
-\texttt{pthread\_barrier\_wait}~-- три \texttt{FUTEX\_WAIT} на одном адресе и
-один \texttt{FUTEX\_WAKE}, который будит 3 потока, последний пришедший к
-барьеру. \texttt{pthread\_join}~-- \texttt{FUTEX\_WAIT} на \texttt{tid}
+PROT\_NONE} + \texttt{mprotect} всего, кроме первой страницы).
+\texttt{pthread\_join}~-- \texttt{FUTEX\_WAIT} на \texttt{tid}
 потока, который ядро обнуляет при выходе (\texttt{CLONE\_CHILD\_CLEARTID}).
+Мьютекс, под которым потоки объединяют результаты, в трассе не виден: каждый
+поток захватывает его один раз и ненадолго, конфликта не возникло, а захват
+свободного мьютекса~-- атомарная операция без входа в ядро.
 Замер времени \texttt{clock\_gettime} в трассе не виден: он выполняется
 в vDSO без входа в ядро.
 
@@ -391,9 +390,10 @@ PROT\_NONE} + \texttt{mprotect} всего, кроме первой страни
 Звёздочка: \texttt{clone3} в glibc~-- ассемблерная обёртка, на ней стек
 обрывается. Место установлено по соседним вызовам того же потока:
 \texttt{mmap} и \texttt{mprotect} стека до него и \texttt{rt\_sigprocmask}
-после него сделаны внутри \texttt{pthread\_create} в строке 117; всего 3 вызова.
-Число \texttt{futex} зависит от порядка прихода потоков к барьеру и от того,
-завершились ли они до \texttt{pthread\_join}.
+после него сделаны внутри \texttt{pthread\_create} в строке 90; всего 4 вызова.
+Число \texttt{futex}~-- от 0 до 4 и меняется от запуска к запуску: если поток
+завершился до \texttt{pthread\_join}, ждать его не нужно. Поэтому в таблице
+(запуск с \texttt{-k}) и в сводке \texttt{strace -c} оно может различаться.
 
 \subsection{ЛР №4. Отображаемые файлы и сигналы (вариант 16)}
 
@@ -579,9 +579,8 @@ write(1, "E(10) = 2.7182817\n", 18)     = 18
         проверку доступности.
   \item Часть библиотечных функций системными вызовами не являются или
         выполняются без входа в ядро: \texttt{dlopen}/\texttt{dlsym},
-        \texttt{clock\_gettime} (vDSO), захват свободного мьютекса и проход
-        барьера последним потоком без ожидания (\texttt{futex} только при
-        конфликте).
+        \texttt{clock\_gettime} (vDSO), захват свободного мьютекса
+        (\texttt{futex} только при конфликте).
 \end{itemize}
 
 % ------------------------------------------------------------------------
@@ -625,7 +624,7 @@ write(1, "E(10) = 2.7182817\n", 18)     = 18
 \inputterminal{inc/count_c2.txt}
 \end{listingblock}
 
-\begin{listingblock}{ЛР №3: strace -f -c ./minmax -n 10000000 -t 4}
+\begin{listingblock}{ЛР №3: strace -f -c ./main 4 10000000}
 \inputterminal{inc/count_c3.txt}
 \end{listingblock}
 
@@ -659,7 +658,7 @@ write(1, "E(10) = 2.7182817\n", 18)     = 18
 \inputterminal[fontsize=\scriptsize]{inc/map_c2.txt}
 \end{listingblock}
 
-\begin{listingblock}{ЛР №3: minmax}
+\begin{listingblock}{ЛР №3: main}
 \inputterminal[fontsize=\scriptsize]{inc/map_c3.txt}
 \end{listingblock}
 

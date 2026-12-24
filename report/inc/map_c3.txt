@@ -14,23 +14,21 @@
     3  mprotect         ld-linux-x86-64                  (вне кода программы)
     1  prlimit64        ld-linux-x86-64                  (вне кода программы)
     1  munmap           ld-linux-x86-64                  (вне кода программы)
-    1  getrandom        libc:__GI___libc_malloc          main main.c:86
-    2  brk              libc:__GI___libc_malloc          main main.c:86
-    1  mmap             libc:__GI___libc_malloc          main main.c:86
-    1  rt_sigaction     libc:__pthread_create_2_1        main main.c:117
-    7  rt_sigprocmask   libc:__pthread_create_2_1        main main.c:117
-    3  mmap             libc:__pthread_create_2_1        main main.c:117
-    3  mprotect         libc:__pthread_create_2_1        main main.c:117
-    3  clone3           libc:__clone3                    (вне кода программы)
-    3  rseq             libc:__clone3                    (вне кода программы)
-    3  set_robust_list  libc:__clone3                    (вне кода программы)
-    6  rt_sigprocmask   libc:__clone3                    (вне кода программы)
-    1  futex            libc:__GI___pthread_barrier_wait wait_start main.c:54 <- main main.c:127
-    3  futex            libc:__GI___pthread_barrier_wait wait_start main.c:54 <- worker main.c:60
-    3  madvise          libc:__clone3                    (вне кода программы)
-    1  futex            libc:__pthread_clockjoin_ex      main main.c:130
-    1  fstat            libc:__printf                    main main.c:139
-    1  ioctl            libc:__printf                    main main.c:139
-    1  munmap           libc:__free                      main main.c:151
+    1  getrandom        libc:__GI___libc_malloc          main main.c:64
+    2  brk              libc:__GI___libc_malloc          main main.c:64
+    1  mmap             libc:__GI___libc_malloc          main main.c:64
+    1  rt_sigaction     libc:__pthread_create_2_1        main main.c:90
+    9  rt_sigprocmask   libc:__pthread_create_2_1        main main.c:90
+    4  mmap             libc:__pthread_create_2_1        main main.c:90
+    4  mprotect         libc:__pthread_create_2_1        main main.c:90
+    4  clone3           libc:__clone3                    (вне кода программы)
+    4  rseq             libc:__clone3                    (вне кода программы)
+    4  set_robust_list  libc:__clone3                    (вне кода программы)
+    8  rt_sigprocmask   libc:__clone3                    (вне кода программы)
+    4  madvise          libc:__clone3                    (вне кода программы)
+    2  futex            libc:__pthread_clockjoin_ex      main main.c:97
+    1  fstat            libc:__printf                    main main.c:113
+    1  ioctl            libc:__printf                    main main.c:113
+    1  munmap           libc:__free                      main main.c:116
     1  write            libc:__libc_start_main_alias_2   (вне кода программы)
-   74  всего
+   81  всего
