@@ -1,0 +1,26 @@
+\begin{longtable}{|P{2.6cm}|P{0.9cm}|P{4.8cm}|P{5.5cm}|}
+  \caption{ЛР №2: вызовы и строки \texttt{main.c}, \texttt{child.c}}\\ \hline
+  \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endfirsthead
+  \hline \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endhead
+  \texttt{read} & 11 & \texttt{main main.\allowbreak{}c:\allowbreak{}36} & \texttt{ssize\_\allowbreak{}t n = read(\allowbreak{}STDIN\_\allowbreak{}FILENO,\allowbreak{} \&c,\allowbreak{} 1);} \\ \hline
+  \texttt{pipe2} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}50} & \texttt{pipe(\allowbreak{}pipe1\_\allowbreak{}stdin\_\allowbreak{}child)} \\ \hline
+  \texttt{pipe2} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}53} & \texttt{pipe(\allowbreak{}pipe2\_\allowbreak{}stderr\_\allowbreak{}child)} \\ \hline
+  \texttt{clone} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}55} & \texttt{pid\_\allowbreak{}t pid = fork(\allowbreak{});} \\ \hline
+  \texttt{dup2} & 1 & \texttt{mydup main.\allowbreak{}c:\allowbreak{}26} $\leftarrow$ \texttt{main main.\allowbreak{}c:\allowbreak{}62} & \texttt{dup2(\allowbreak{}src,\allowbreak{} dst)} \\ \hline
+  \texttt{dup2} & 1 & \texttt{mydup main.\allowbreak{}c:\allowbreak{}26} $\leftarrow$ \texttt{main main.\allowbreak{}c:\allowbreak{}63} & \texttt{dup2(\allowbreak{}src,\allowbreak{} dst)} \\ \hline
+  \texttt{execve} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}66} & \texttt{execve(\allowbreak{}\textquotedbl{}.\allowbreak{}/\allowbreak{}child\textquotedbl{},\allowbreak{} args,\allowbreak{} environ);} \\ \hline
+  \texttt{pselect6} & 5 & \texttt{main main.\allowbreak{}c:\allowbreak{}112} & \texttt{select(\allowbreak{}max + 1,\allowbreak{} \&rset,\allowbreak{} \&wset,\allowbreak{} NULL,\allowbreak{} NULL)} \\ \hline
+  \texttt{read} & 2 & \texttt{main main.\allowbreak{}c:\allowbreak{}115} & \texttt{ssize\_\allowbreak{}t n = read(\allowbreak{}STDIN\_\allowbreak{}FILENO,\allowbreak{} pending,\allowbreak{} sizeof(\allowbreak{}pending));} \\ \hline
+  \texttt{write} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}122} & \texttt{ssize\_\allowbreak{}t wn = write(\allowbreak{}write\_\allowbreak{}pipe,\allowbreak{} pending + pend\_\allowbreak{}off,\allowbreak{} pend\_\allowbreak{}len -{} pend\_\allowbreak{}off);} \\ \hline
+  \texttt{close} & 1 & \texttt{sclose main.\allowbreak{}c:\allowbreak{}21} $\leftarrow$ \texttt{main main.\allowbreak{}c:\allowbreak{}90} & \texttt{close(\allowbreak{}fd)} \\ \hline
+  \texttt{openat} & 1 & \texttt{main child.\allowbreak{}c:\allowbreak{}34} & \texttt{int fd = open(\allowbreak{}argv[1],\allowbreak{} O\_\allowbreak{}WRONLY |\allowbreak{} O\_\allowbreak{}CREAT |\allowbreak{} O\_\allowbreak{}TRUNC,\allowbreak{} 0644);} \\ \hline
+  \texttt{dup2} & 1 & \texttt{mydup child.\allowbreak{}c:\allowbreak{}10} $\leftarrow$ \texttt{main child.\allowbreak{}c:\allowbreak{}36} & \texttt{dup2(\allowbreak{}src,\allowbreak{} dst)} \\ \hline
+  \texttt{read} & 2 & \texttt{main child.\allowbreak{}c:\allowbreak{}42} & \texttt{getline(\allowbreak{}\&line,\allowbreak{} \&cap,\allowbreak{} stdin)} \\ \hline
+  \texttt{write} & 2 & \texttt{write\_\allowbreak{}all child.\allowbreak{}c:\allowbreak{}17} $\leftarrow$ \texttt{main child.\allowbreak{}c:\allowbreak{}48} & \texttt{ssize\_\allowbreak{}t wn = write(\allowbreak{}fd,\allowbreak{} buf + s,\allowbreak{} n -{} s);} \\ \hline
+  \texttt{write} & 1 & \texttt{main child.\allowbreak{}c:\allowbreak{}50} & \texttt{dprintf(\allowbreak{}error\_\allowbreak{}fd,\allowbreak{} .\allowbreak{}.\allowbreak{}.\allowbreak{})} \\ \hline
+  \texttt{read} & 2 & \texttt{main main.\allowbreak{}c:\allowbreak{}128} & \texttt{ssize\_\allowbreak{}t n = read(\allowbreak{}err\_\allowbreak{}pipe,\allowbreak{} buf,\allowbreak{} sizeof(\allowbreak{}buf));} \\ \hline
+  \texttt{write} & 1 & \texttt{write\_\allowbreak{}all main.\allowbreak{}c:\allowbreak{}14} $\leftarrow$ \texttt{main main.\allowbreak{}c:\allowbreak{}131} & \texttt{ssize\_\allowbreak{}t wn = write(\allowbreak{}fd,\allowbreak{} buf + s,\allowbreak{} n -{} s);} \\ \hline
+  \texttt{wait4} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}134} & \texttt{waitpid(\allowbreak{}pid,\allowbreak{} NULL,\allowbreak{} 0)} \\ \hline
+\end{longtable}

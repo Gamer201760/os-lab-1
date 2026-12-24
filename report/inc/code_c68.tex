@@ -1,0 +1,33 @@
+\begin{longtable}{|P{2.6cm}|P{0.9cm}|P{4.8cm}|P{5.5cm}|}
+  \caption{ЛР №6--8: вызовы и строки исходного кода}\\ \hline
+  \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endfirsthead
+  \hline \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endhead
+  \texttt{read} & 3 & \texttt{main control.\allowbreak{}cpp:\allowbreak{}378} & \texttt{ssize\_\allowbreak{}t n = read(\allowbreak{}STDIN\_\allowbreak{}FILENO,\allowbreak{} chunk,\allowbreak{} sizeof(\allowbreak{}chunk));} \\ \hline
+  \texttt{readlink} & 2 & \texttt{compute\_\allowbreak{}exe common.\allowbreak{}h:\allowbreak{}39} $\leftarrow$ \texttt{spawn\_\allowbreak{}node common.\allowbreak{}h:\allowbreak{}58} & \texttt{ssize\_\allowbreak{}t n = readlink(\allowbreak{}\textquotedbl{}/\allowbreak{}proc/\allowbreak{}self/\allowbreak{}exe\textquotedbl{},\allowbreak{} buf,\allowbreak{} sizeof(\allowbreak{}buf) -{} 1);} \\ \hline
+  \texttt{clone} & 1 & \texttt{spawn\_\allowbreak{}node common.\allowbreak{}h:\allowbreak{}61} $\leftarrow$ \texttt{cmd\_\allowbreak{}create control.\allowbreak{}cpp:\allowbreak{}98} & \texttt{pid\_\allowbreak{}t pid = fork(\allowbreak{});} \\ \hline
+  \texttt{clone} & 1 & \texttt{spawn\_\allowbreak{}node common.\allowbreak{}h:\allowbreak{}61} $\leftarrow$ \texttt{handle\_\allowbreak{}own compute.\allowbreak{}cpp:\allowbreak{}78} & \texttt{pid\_\allowbreak{}t pid = fork(\allowbreak{});} \\ \hline
+  \texttt{prctl} & 2 & \texttt{spawn\_\allowbreak{}node common.\allowbreak{}h:\allowbreak{}63} & \texttt{prctl(\allowbreak{}PR\_\allowbreak{}SET\_\allowbreak{}PDEATHSIG,\allowbreak{} SIGTERM);} \\ \hline
+  \texttt{execve} & 2 & \texttt{spawn\_\allowbreak{}node common.\allowbreak{}h:\allowbreak{}69} & \texttt{execv(\allowbreak{}exe.\allowbreak{}c\_\allowbreak{}str(\allowbreak{}),\allowbreak{} argv);} \\ \hline
+  \texttt{eventfd2} & 10 & \texttt{make\_\allowbreak{}dealer common.\allowbreak{}h:\allowbreak{}24} & \texttt{void *s = zmq\_\allowbreak{}socket(\allowbreak{}ctx,\allowbreak{} ZMQ\_\allowbreak{}DEALER);} \\ \hline
+  \texttt{unlink} & 2 & \texttt{main compute.\allowbreak{}cpp:\allowbreak{}204} & \texttt{unlink(\allowbreak{}ipc\_\allowbreak{}path(\allowbreak{}prefix,\allowbreak{} my\_\allowbreak{}id).\allowbreak{}c\_\allowbreak{}str(\allowbreak{}));} \\ \hline
+  \texttt{socket} & 2 & \texttt{main compute.\allowbreak{}cpp:\allowbreak{}205} & \texttt{zmq\_\allowbreak{}bind(\allowbreak{}up,\allowbreak{} endpoint(\allowbreak{}prefix,\allowbreak{} my\_\allowbreak{}id).\allowbreak{}c\_\allowbreak{}str(\allowbreak{}))} \\ \hline
+  \texttt{bind} & 2 & \texttt{main compute.\allowbreak{}cpp:\allowbreak{}205} & \texttt{zmq\_\allowbreak{}bind(\allowbreak{}up,\allowbreak{} endpoint(\allowbreak{}prefix,\allowbreak{} my\_\allowbreak{}id).\allowbreak{}c\_\allowbreak{}str(\allowbreak{}))} \\ \hline
+  \texttt{listen} & 2 & \texttt{main compute.\allowbreak{}cpp:\allowbreak{}205} & \texttt{zmq\_\allowbreak{}bind(\allowbreak{}up,\allowbreak{} endpoint(\allowbreak{}prefix,\allowbreak{} my\_\allowbreak{}id).\allowbreak{}c\_\allowbreak{}str(\allowbreak{}))} \\ \hline
+  \texttt{access} & 60 & \texttt{bound\_\allowbreak{}state common.\allowbreak{}h:\allowbreak{}48} & \texttt{access(\allowbreak{}path.\allowbreak{}c\_\allowbreak{}str(\allowbreak{}),\allowbreak{} F\_\allowbreak{}OK)} \\ \hline
+  \texttt{kill} & 58 & \texttt{bound\_\allowbreak{}state common.\allowbreak{}h:\allowbreak{}50} & \texttt{kill(\allowbreak{}pid,\allowbreak{} 0)} \\ \hline
+  \texttt{connect} & * & \texttt{check\_\allowbreak{}starting control.\allowbreak{}cpp:\allowbreak{}295} & \texttt{zmq\_\allowbreak{}connect(\allowbreak{}s,\allowbreak{} endpoint(\allowbreak{}prefix,\allowbreak{} p.\allowbreak{}id).\allowbreak{}c\_\allowbreak{}str(\allowbreak{}));} \\ \hline
+  \texttt{connect} & * & \texttt{check\_\allowbreak{}starting compute.\allowbreak{}cpp:\allowbreak{}159} & \texttt{zmq\_\allowbreak{}connect(\allowbreak{}s,\allowbreak{} endpoint(\allowbreak{}prefix,\allowbreak{} id).\allowbreak{}c\_\allowbreak{}str(\allowbreak{}));} \\ \hline
+  \texttt{poll} & 673 & \texttt{main control.\allowbreak{}cpp:\allowbreak{}373} & \texttt{zmq\_\allowbreak{}poll(\allowbreak{}items.\allowbreak{}data(\allowbreak{}),\allowbreak{} items.\allowbreak{}size(\allowbreak{}),\allowbreak{} local\_\allowbreak{}start ? 1 :\allowbreak{} 20)} \\ \hline
+  \texttt{poll} & 443 & \texttt{main compute.\allowbreak{}cpp:\allowbreak{}230} & \texttt{zmq\_\allowbreak{}poll(\allowbreak{}items.\allowbreak{}data(\allowbreak{}),\allowbreak{} items.\allowbreak{}size(\allowbreak{}),\allowbreak{} timeout)} \\ \hline
+  \texttt{sendto} & * & \texttt{send\_\allowbreak{}msg proto.\allowbreak{}h:\allowbreak{}89} & \texttt{zmq\_\allowbreak{}msg\_\allowbreak{}send(\allowbreak{}\&m,\allowbreak{} sock,\allowbreak{} ZMQ\_\allowbreak{}DONTWAIT)} \\ \hline
+  \texttt{sendto} & * & \texttt{forward\_\allowbreak{}msg proto.\allowbreak{}h:\allowbreak{}137} & \texttt{zmq\_\allowbreak{}msg\_\allowbreak{}send(\allowbreak{}\&out,\allowbreak{} sock,\allowbreak{} ZMQ\_\allowbreak{}DONTWAIT)} \\ \hline
+  \texttt{recvfrom} & * & \texttt{drain compute.\allowbreak{}cpp:\allowbreak{}178} & \texttt{zmq\_\allowbreak{}msg\_\allowbreak{}recv(\allowbreak{}\&m,\allowbreak{} sock,\allowbreak{} ZMQ\_\allowbreak{}DONTWAIT)} \\ \hline
+  \texttt{recvfrom} & * & \texttt{main control.\allowbreak{}cpp:\allowbreak{}407} & \texttt{zmq\_\allowbreak{}msg\_\allowbreak{}recv(\allowbreak{}\&m,\allowbreak{} it-{}>\allowbreak{}second,\allowbreak{} ZMQ\_\allowbreak{}DONTWAIT)} \\ \hline
+  \texttt{clone3} & * & \texttt{handle\_\allowbreak{}own compute.\allowbreak{}cpp:\allowbreak{}110} & \texttt{std:\allowbreak{}:\allowbreak{}async(\allowbreak{}std:\allowbreak{}:\allowbreak{}launch:\allowbreak{}:\allowbreak{}async,\allowbreak{} .\allowbreak{}.\allowbreak{}.\allowbreak{})} \\ \hline
+  \texttt{sendto} & * & \texttt{main compute.\allowbreak{}cpp:\allowbreak{}256} & \texttt{send\_\allowbreak{}msg(\allowbreak{}up,\allowbreak{} make\_\allowbreak{}header(\allowbreak{}MSG\_\allowbreak{}HB,\allowbreak{} 0,\allowbreak{} 0,\allowbreak{} my\_\allowbreak{}id));} \\ \hline
+  \texttt{write} & 5 & \texttt{out control.\allowbreak{}cpp:\allowbreak{}44} & \texttt{fflush(\allowbreak{}stdout);} \\ \hline
+  \texttt{kill} & 1 & \texttt{cmd\_\allowbreak{}remove control.\allowbreak{}cpp:\allowbreak{}117} & \texttt{kill(\allowbreak{}nodes[id].\allowbreak{}pid,\allowbreak{} SIGTERM);} \\ \hline
+  \texttt{unlink} & 2 & \texttt{main compute.\allowbreak{}cpp:\allowbreak{}265} & \texttt{unlink(\allowbreak{}ipc\_\allowbreak{}path(\allowbreak{}prefix,\allowbreak{} my\_\allowbreak{}id).\allowbreak{}c\_\allowbreak{}str(\allowbreak{}));} \\ \hline
+\end{longtable}

@@ -1,0 +1,28 @@
+\begin{longtable}{|P{2.6cm}|P{0.9cm}|P{4.8cm}|P{5.5cm}|}
+  \caption{ЛР №4: вызовы и строки \texttt{main.c}, \texttt{child.c}}\\ \hline
+  \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endfirsthead
+  \hline \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endhead
+  \texttt{openat} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}52} & \texttt{int shm\_\allowbreak{}fd = shm\_\allowbreak{}open(\allowbreak{}shm\_\allowbreak{}name,\allowbreak{} O\_\allowbreak{}CREAT |\allowbreak{} O\_\allowbreak{}EXCL |\allowbreak{} O\_\allowbreak{}RDWR,\allowbreak{} 0600);} \\ \hline
+  \texttt{ftruncate} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}55} & \texttt{ftruncate(\allowbreak{}shm\_\allowbreak{}fd,\allowbreak{} sizeof(\allowbreak{}struct shm\_\allowbreak{}block))} \\ \hline
+  \texttt{mmap} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}61} & \texttt{struct shm\_\allowbreak{}block *shm = mmap(\allowbreak{}NULL,\allowbreak{} sizeof(\allowbreak{}struct shm\_\allowbreak{}block),\allowbreak{} PROT\_\allowbreak{}READ |\allowbreak{} PROT\_\allowbreak{}WRITE,\allowbreak{} MAP\_\allowbreak{}SHARED,\allowbreak{} shm\_\allowbreak{}fd,\allowbreak{} 0);} \\ \hline
+  \texttt{rt\_\allowbreak{}sigprocmask} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}76} & \texttt{sigprocmask(\allowbreak{}SIG\_\allowbreak{}BLOCK,\allowbreak{} \&block,\allowbreak{} \&old)} \\ \hline
+  \texttt{rt\_\allowbreak{}sigaction} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}86} & \texttt{sigaction(\allowbreak{}SIGUSR1,\allowbreak{} \&sa,\allowbreak{} NULL)} \\ \hline
+  \texttt{rt\_\allowbreak{}sigaction} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}88} & \texttt{sigaction(\allowbreak{}SIGCHLD,\allowbreak{} \&sa,\allowbreak{} NULL)} \\ \hline
+  \texttt{clone} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}90} & \texttt{pid\_\allowbreak{}t pid = fork(\allowbreak{});} \\ \hline
+  \texttt{execve} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}99} & \texttt{execve(\allowbreak{}\textquotedbl{}.\allowbreak{}/\allowbreak{}child\textquotedbl{},\allowbreak{} args,\allowbreak{} environ);} \\ \hline
+  \texttt{openat} & 1 & \texttt{main child.\allowbreak{}c:\allowbreak{}31} & \texttt{int shm\_\allowbreak{}fd = shm\_\allowbreak{}open(\allowbreak{}argv[2],\allowbreak{} O\_\allowbreak{}RDWR,\allowbreak{} 0);} \\ \hline
+  \texttt{mmap} & 1 & \texttt{main child.\allowbreak{}c:\allowbreak{}34} & \texttt{struct shm\_\allowbreak{}block *shm = mmap(\allowbreak{}NULL,\allowbreak{} sizeof(\allowbreak{}struct shm\_\allowbreak{}block),\allowbreak{} PROT\_\allowbreak{}READ |\allowbreak{} PROT\_\allowbreak{}WRITE,\allowbreak{} MAP\_\allowbreak{}SHARED,\allowbreak{} shm\_\allowbreak{}fd,\allowbreak{} 0);} \\ \hline
+  \texttt{rt\_\allowbreak{}sigaction} & 1 & \texttt{main child.\allowbreak{}c:\allowbreak{}46} & \texttt{sigaction(\allowbreak{}SIGUSR1,\allowbreak{} \&sa,\allowbreak{} NULL)} \\ \hline
+  \texttt{kill} & 3 & \texttt{main main.\allowbreak{}c:\allowbreak{}127} & \texttt{kill(\allowbreak{}pid,\allowbreak{} SIGUSR1)} \\ \hline
+  \texttt{rt\_\allowbreak{}sigsuspend} & 4 & \texttt{main child.\allowbreak{}c:\allowbreak{}57} & \texttt{sigsuspend(\allowbreak{}\&wait\_\allowbreak{}mask);} \\ \hline
+  \texttt{write} & 2 & \texttt{write\_\allowbreak{}all child.\allowbreak{}c:\allowbreak{}19} $\leftarrow$ \texttt{main child.\allowbreak{}c:\allowbreak{}74} & \texttt{ssize\_\allowbreak{}t wn = write(\allowbreak{}fd,\allowbreak{} buf + s,\allowbreak{} n -{} s);} \\ \hline
+  \texttt{kill} & 3 & \texttt{main child.\allowbreak{}c:\allowbreak{}83} & \texttt{kill(\allowbreak{}parent,\allowbreak{} SIGUSR1)} \\ \hline
+  \texttt{rt\_\allowbreak{}sigsuspend} & 3 & \texttt{main main.\allowbreak{}c:\allowbreak{}130} & \texttt{sigsuspend(\allowbreak{}\&wait\_\allowbreak{}mask);} \\ \hline
+  \texttt{write} & 1 & \texttt{write\_\allowbreak{}all main.\allowbreak{}c:\allowbreak{}24} $\leftarrow$ \texttt{main main.\allowbreak{}c:\allowbreak{}140} & \texttt{ssize\_\allowbreak{}t wn = write(\allowbreak{}fd,\allowbreak{} buf + s,\allowbreak{} n -{} s);} \\ \hline
+  \texttt{kill} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}147} & \texttt{kill(\allowbreak{}pid,\allowbreak{} SIGUSR1)} \\ \hline
+  \texttt{wait4} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}150} & \texttt{waitpid(\allowbreak{}pid,\allowbreak{} NULL,\allowbreak{} 0)} \\ \hline
+  \texttt{munmap} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}152} & \texttt{munmap(\allowbreak{}shm,\allowbreak{} sizeof(\allowbreak{}struct shm\_\allowbreak{}block))} \\ \hline
+  \texttt{unlink} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}153} & \texttt{shm\_\allowbreak{}unlink(\allowbreak{}shm\_\allowbreak{}name)} \\ \hline
+\end{longtable}

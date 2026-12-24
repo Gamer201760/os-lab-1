@@ -1,0 +1,163 @@
+    1  execve           ld-linux-x86-64                  (вне кода программы)
+    1  brk              ld-linux-x86-64                  (вне кода программы)
+   16  mmap             ld-linux-x86-64                  (вне кода программы)
+    1  access           ld-linux-x86-64                  (вне кода программы)
+    4  openat           ld-linux-x86-64                  (вне кода программы)
+    4  fstat            ld-linux-x86-64                  (вне кода программы)
+    4  close            ld-linux-x86-64                  (вне кода программы)
+    3  read             ld-linux-x86-64                  (вне кода программы)
+    2  pread64          ld-linux-x86-64                  (вне кода программы)
+    1  arch_prctl       ld-linux-x86-64                  (вне кода программы)
+    1  set_tid_address  ld-linux-x86-64                  (вне кода программы)
+    1  set_robust_list  ld-linux-x86-64                  (вне кода программы)
+    1  rseq             ld-linux-x86-64                  (вне кода программы)
+    5  mprotect         ld-linux-x86-64                  (вне кода программы)
+    1  prlimit64        ld-linux-x86-64                  (вне кода программы)
+    1  munmap           ld-linux-x86-64                  (вне кода программы)
+    1  ioctl            libc:__GI___ioctl                main nano.c:1850
+    1  ioctl            libc:__GI___tcgetattr            main nano.c:1854
+    1  fcntl            libc:__GI___fcntl                rpl_fcntl fcntl.c:328 <- main nano.c:1858
+    1  fcntl            libc:__GI___fcntl                rpl_fcntl fcntl.c:424 <- main nano.c:1860
+    1  getrandom        libc:__GI_setlocale              main nano.c:1866
+    2  brk              libc:__GI_setlocale              main nano.c:1866
+    1  openat           libc:__GI_setlocale              main nano.c:1866
+    1  fstat            libc:__GI_setlocale              main nano.c:1866
+    1  mmap             libc:__GI_setlocale              main nano.c:1866
+    1  close            libc:__GI_setlocale              main nano.c:1866
+   16  ioctl            libncursesw:initscr              main nano.c:2158
+    4  newfstatat       libncursesw:initscr              main nano.c:2158
+    2  access           libncursesw:initscr              main nano.c:2158
+    1  getuid           libncursesw:initscr              main nano.c:2158
+    2  setfsuid         libncursesw:initscr              main nano.c:2158
+    1  getgid           libncursesw:initscr              main nano.c:2158
+    2  setfsgid         libncursesw:initscr              main nano.c:2158
+    1  openat           libncursesw:initscr              main nano.c:2158
+    1  geteuid          libncursesw:initscr              main nano.c:2158
+    1  getegid          libncursesw:initscr              main nano.c:2158
+    2  fstat            libncursesw:initscr              main nano.c:2158
+    2  read             libncursesw:initscr              main nano.c:2158
+    1  close            libncursesw:initscr              main nano.c:2158
+    1  brk              libncursesw:initscr              main nano.c:2158
+    8  rt_sigaction     libncursesw:initscr              main nano.c:2158
+    1  openat           libc:__GI___regcomp              main nano.c:2340
+    1  fstat            libc:__GI___regcomp              main nano.c:2340
+    1  mmap             libc:__GI___regcomp              main nano.c:2340
+    1  close            libc:__GI___regcomp              main nano.c:2340
+    1  futex            libc:__GI___regcomp              main nano.c:2340
+    3  ioctl            libtinfo:raw_sp                  terminal_init nano.c:1234 <- main nano.c:2422
+    1  ioctl            libc:__GI___tcgetattr            disable_extended_io nano.c:1169 <- terminal_init nano.c:1238 <- main nano.c:2422
+    3  ioctl            libc:__GI_tcsetattr              disable_extended_io nano.c:1172 <- terminal_init nano.c:1238 <- main nano.c:2422
+    1  ioctl            libc:__GI___tcgetattr            disable_kb_interrupt nano.c:1182 <- terminal_init nano.c:1243 <- main nano.c:2422
+    3  ioctl            libc:__GI_tcsetattr              disable_kb_interrupt nano.c:1184 <- terminal_init nano.c:1243 <- main nano.c:2422
+    1  fstat            libc:___printf_chk               terminal_init nano.c:1247 <- main nano.c:2422
+    1  write            libc:__GI__IO_fflush             main nano.c:2422
+    1  brk              libncursesw:newwin_sp            window_init nano.c:425 <- main nano.c:2425
+    1  write            libtinfo:_nc_keypad              window_init nano.c:434 <- main nano.c:2425
+    1  write            libtinfo:_nc_keypad              window_init nano.c:435 <- main nano.c:2425
+    1  write            libtinfo:curs_set_sp             main nano.c:2426
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:913 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:915 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:921 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:923 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:929 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:935 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:941 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___libc_sigaction       signal_init nano.c:951 <- main nano.c:2435
+    2  rt_sigprocmask   libc:__GI___sigaction            signal_init nano.c:952 <- main nano.c:2435
+    1  rt_sigaction     libc:__GI___sigaction            signal_init nano.c:952 <- main nano.c:2435
+    1  newfstatat       libc:__fstatat                   open_buffer files.c:411 <- main nano.c:2575
+    1  getcwd           libc:__GI___realpath             has_valid_path files.c:356 <- open_buffer files.c:440 <- main nano.c:2575
+    1  newfstatat       libc:__fstatat                   has_valid_path files.c:364 <- open_buffer files.c:440 <- main nano.c:2575
+    1  access           libc:__access                    has_valid_path files.c:372 <- open_buffer files.c:440 <- main nano.c:2575
+    1  getcwd           libc:__GI___realpath             get_full_path files.c:1407 <- open_file files.c:879 <- open_buffer files.c:461
+    1  readlink         libc:__GI___realpath             get_full_path files.c:1407 <- open_file files.c:879 <- open_buffer files.c:461
+    1  newfstatat       libc:__fstatat                   get_full_path files.c:1424 <- open_file files.c:879 <- open_buffer files.c:461
+    1  newfstatat       libc:__fstatat                   open_file files.c:885 <- open_buffer files.c:461 <- main nano.c:2575
+    1  newfstatat       libc:__fstatat                   open_file files.c:888 <- open_buffer files.c:461 <- main nano.c:2575
+    1  rt_sigprocmask   libc:__GI___sigprocmask          block_sigwinch nano.c:1036 <- open_file files.c:904 <- open_buffer files.c:461
+    1  ioctl            libc:__GI___tcgetattr            enable_kb_interrupt nano.c:1194 <- install_handler_for_Ctrl_C nano.c:832 <- open_file files.c:905
+    3  ioctl            libc:__GI_tcsetattr              enable_kb_interrupt nano.c:1196 <- install_handler_for_Ctrl_C nano.c:832 <- open_file files.c:905
+    1  rt_sigaction     libc:__GI___libc_sigaction       open_file files.c:905 <- open_buffer files.c:461 <- main nano.c:2575
+    1  openat           libc:__libc_open64               open_file files.c:909 <- open_buffer files.c:461 <- main nano.c:2575
+    1  rt_sigaction     libc:__GI___libc_sigaction       restore_handler_for_Ctrl_C nano.c:843 <- open_file files.c:912 <- open_buffer files.c:461
+    1  ioctl            libc:__GI___tcgetattr            disable_kb_interrupt nano.c:1182 <- restore_handler_for_Ctrl_C nano.c:844 <- open_file files.c:912
+    3  ioctl            libc:__GI_tcsetattr              disable_kb_interrupt nano.c:1184 <- restore_handler_for_Ctrl_C nano.c:844 <- open_file files.c:912
+    1  rt_sigprocmask   libc:__GI___sigprocmask          block_sigwinch nano.c:1036 <- open_file files.c:913 <- open_buffer files.c:461
+    1  fcntl            libc:__GI__IO_fdopen             open_file files.c:923 <- open_buffer files.c:461 <- main nano.c:2575
+    7  openat           libc:__dcigettext                open_file files.c:930 <- open_buffer files.c:461 <- main nano.c:2575
+    1  fstat            libc:__dcigettext                open_file files.c:930 <- open_buffer files.c:461 <- main nano.c:2575
+    2  read             libc:__dcigettext                open_file files.c:930 <- open_buffer files.c:461 <- main nano.c:2575
+    1  close            libc:__dcigettext                open_file files.c:930 <- open_buffer files.c:461 <- main nano.c:2575
+    2  rt_sigaction     libncursesw:wrefresh             statusline winio.c:2390 <- open_file files.c:930 <- open_buffer files.c:461
+    3  write            libncursesw:wrefresh             statusline winio.c:2390 <- open_file files.c:930 <- open_buffer files.c:461
+    1  ioctl            libc:__GI___tcgetattr            enable_kb_interrupt nano.c:1194 <- install_handler_for_Ctrl_C nano.c:832 <- open_buffer files.c:465
+    3  ioctl            libc:__GI_tcsetattr              enable_kb_interrupt nano.c:1196 <- install_handler_for_Ctrl_C nano.c:832 <- open_buffer files.c:465
+    1  rt_sigaction     libc:__GI___libc_sigaction       open_buffer files.c:465 <- main nano.c:2575
+    1  rt_sigprocmask   libc:__GI___sigprocmask          block_sigwinch nano.c:1036 <- read_file files.c:691 <- open_buffer files.c:467
+    1  fstat            libc:__GI__IO_default_uflow      read_file files.c:705 <- open_buffer files.c:467 <- main nano.c:2575
+    2  read             libc:__GI__IO_default_uflow      read_file files.c:705 <- open_buffer files.c:467 <- main nano.c:2575
+    1  rt_sigprocmask   libc:__GI___sigprocmask          block_sigwinch nano.c:1036 <- read_file files.c:770 <- open_buffer files.c:467
+    1  close            libc:_IO_new_fclose              read_file files.c:788 <- open_buffer files.c:467 <- main nano.c:2575
+    1  access           libc:__access                    read_file files.c:791 <- open_buffer files.c:467 <- main nano.c:2575
+    2  rt_sigaction     libncursesw:wrefresh             statusline winio.c:2390 <- read_file files.c:847 <- open_buffer files.c:467
+    3  write            libncursesw:wrefresh             statusline winio.c:2390 <- read_file files.c:847 <- open_buffer files.c:467
+    1  rt_sigaction     libc:__GI___libc_sigaction       restore_handler_for_Ctrl_C nano.c:843 <- open_buffer files.c:469 <- main nano.c:2575
+    1  ioctl            libc:__GI___tcgetattr            disable_kb_interrupt nano.c:1182 <- restore_handler_for_Ctrl_C nano.c:844 <- open_buffer files.c:469
+    3  ioctl            libc:__GI_tcsetattr              disable_kb_interrupt nano.c:1184 <- restore_handler_for_Ctrl_C nano.c:844 <- open_buffer files.c:469
+    1  newfstatat       libc:__fstatat                   stat_with_alloc files.c:339 <- open_buffer files.c:473 <- main nano.c:2575
+    1  ioctl            libc:__isatty                    main nano.c:2614
+    2  rt_sigaction     libncursesw:wrefresh             prepare_for_display files.c:516 <- main nano.c:2637
+    3  write            libncursesw:wrefresh             prepare_for_display files.c:516 <- main nano.c:2637
+    4  rt_sigaction     libncursesw:wrefresh             main nano.c:2671
+   10  write            libncursesw:wrefresh             main nano.c:2671
+   12  rt_sigaction     libncursesw:doupdate_sp          read_keys_from winio.c:192 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    5  write            libncursesw:doupdate_sp          read_keys_from winio.c:192 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    6  write            libtinfo:curs_set_sp             read_keys_from winio.c:196 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    8  read             libncursesw:wgetch               read_keys_from winio.c:211 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    2  poll             libncursesw:wgetch               read_keys_from winio.c:211 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    6  write            libtinfo:curs_set_sp             read_keys_from winio.c:251 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+   19  poll             libncursesw:wgetch               read_keys_from winio.c:290 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    8  rt_sigaction     libncursesw:wgetch               read_keys_from winio.c:211 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    6  write            libncursesw:wgetch               read_keys_from winio.c:211 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+   13  read             libncursesw:wgetch               read_keys_from winio.c:290 <- get_input winio.c:405 <- parse_kbinput winio.c:1007
+    2  rt_sigaction     libncursesw:wrefresh             set_modified files.c:503 <- inject nano.c:1530 <- process_a_keystroke nano.c:1646
+    3  write            libncursesw:wrefresh             set_modified files.c:503 <- inject nano.c:1530 <- process_a_keystroke nano.c:1646
+    2  rt_sigaction     libncursesw:wrefresh             do_prompt prompt.c:608 <- write_it_out files.c:2179 <- do_writeout files.c:2370
+    4  write            libncursesw:wrefresh             do_prompt prompt.c:608 <- write_it_out files.c:2179 <- do_writeout files.c:2370
+    1  getcwd           libc:__GI___realpath             get_full_path files.c:1407 <- write_it_out files.c:2261 <- do_writeout files.c:2370
+    1  readlink         libc:__GI___realpath             get_full_path files.c:1407 <- write_it_out files.c:2261 <- do_writeout files.c:2370
+    1  newfstatat       libc:__fstatat                   get_full_path files.c:1424 <- write_it_out files.c:2261 <- do_writeout files.c:2370
+    1  getcwd           libc:__GI___realpath             get_full_path files.c:1407 <- write_it_out files.c:2262 <- do_writeout files.c:2370
+    1  readlink         libc:__GI___realpath             get_full_path files.c:1407 <- write_it_out files.c:2262 <- do_writeout files.c:2370
+    1  newfstatat       libc:__fstatat                   get_full_path files.c:1424 <- write_it_out files.c:2262 <- do_writeout files.c:2370
+    1  newfstatat       libc:__fstatat                   write_it_out files.c:2263 <- do_writeout files.c:2370 <- process_a_keystroke nano.c:1711
+    1  newfstatat       libc:__fstatat                   write_file files.c:1791 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    1  rt_sigprocmask   libc:__GI___sigprocmask          block_sigwinch nano.c:1036 <- write_file files.c:1859 <- write_it_out files.c:2363
+    1  ioctl            libc:__GI___tcgetattr            enable_kb_interrupt nano.c:1194 <- install_handler_for_Ctrl_C nano.c:832 <- write_file files.c:1861
+    3  ioctl            libc:__GI_tcsetattr              enable_kb_interrupt nano.c:1196 <- install_handler_for_Ctrl_C nano.c:832 <- write_file files.c:1861
+    1  rt_sigaction     libc:__GI___libc_sigaction       write_file files.c:1861 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    1  openat           libc:__libc_open64               write_file files.c:1865 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    1  rt_sigaction     libc:__GI___libc_sigaction       restore_handler_for_Ctrl_C nano.c:843 <- write_file files.c:1870 <- write_it_out files.c:2363
+    1  ioctl            libc:__GI___tcgetattr            disable_kb_interrupt nano.c:1182 <- restore_handler_for_Ctrl_C nano.c:844 <- write_file files.c:1870
+    3  ioctl            libc:__GI_tcsetattr              disable_kb_interrupt nano.c:1184 <- restore_handler_for_Ctrl_C nano.c:844 <- write_file files.c:1870
+    1  rt_sigprocmask   libc:__GI___sigprocmask          block_sigwinch nano.c:1036 <- write_file files.c:1871 <- write_it_out files.c:2363
+    1  fcntl            libc:__GI__IO_fdopen             write_file files.c:1887 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    2  rt_sigaction     libncursesw:wrefresh             statusline winio.c:2390 <- write_file files.c:1897 <- write_it_out files.c:2363
+    3  write            libncursesw:wrefresh             statusline winio.c:2390 <- write_file files.c:1897 <- write_it_out files.c:2363
+    1  fstat            libc:__GI_fwrite                 write_file files.c:1905 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    1  write            libc:__GI__IO_fflush             write_file files.c:1975 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    1  fsync            libc:__GI_fsync                  write_file files.c:1975 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    1  close            libc:_IO_new_fclose              write_file files.c:1992 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    1  newfstatat       libc:__fstatat                   stat_with_alloc files.c:339 <- write_file files.c:2051 <- write_it_out files.c:2363
+    2  rt_sigaction     libncursesw:wrefresh             write_file files.c:2058 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    3  write            libncursesw:wrefresh             write_file files.c:2058 <- write_it_out files.c:2363 <- do_writeout files.c:2370
+    2  rt_sigaction     libncursesw:wrefresh             statusline winio.c:2390 <- write_file files.c:2067 <- write_it_out files.c:2363
+    4  write            libncursesw:wrefresh             statusline winio.c:2390 <- write_file files.c:2067 <- write_it_out files.c:2363
+    2  rt_sigaction     libncursesw:wrefresh             finish nano.c:246 <- close_and_go nano.c:293 <- process_a_keystroke nano.c:1711
+    2  write            libncursesw:wrefresh             finish nano.c:246 <- close_and_go nano.c:293 <- process_a_keystroke nano.c:1711
+    1  write            libtinfo:curs_set_sp             restore_terminal nano.c:231 <- finish nano.c:256 <- close_and_go nano.c:293
+    1  write            libncursesw:endwin_sp            restore_terminal nano.c:232 <- finish nano.c:256 <- close_and_go nano.c:293
+    3  ioctl            libncursesw:endwin_sp            restore_terminal nano.c:232 <- finish nano.c:256 <- close_and_go nano.c:293
+    1  write            libc:__GI__IO_fflush             restore_terminal nano.c:235 <- finish nano.c:256 <- close_and_go nano.c:293
+    3  ioctl            libc:__GI_tcsetattr              finish nano.c:256 <- close_and_go nano.c:293 <- process_a_keystroke nano.c:1711
+  370  всего

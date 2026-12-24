@@ -1,0 +1,42 @@
+    1  execve           ld-linux-x86-64                  (вне кода программы)
+    1  brk              ld-linux-x86-64                  (вне кода программы)
+    8  mmap             ld-linux-x86-64                  (вне кода программы)
+    1  access           ld-linux-x86-64                  (вне кода программы)
+    2  openat           ld-linux-x86-64                  (вне кода программы)
+    2  fstat            ld-linux-x86-64                  (вне кода программы)
+    2  close            ld-linux-x86-64                  (вне кода программы)
+    1  read             ld-linux-x86-64                  (вне кода программы)
+    2  pread64          ld-linux-x86-64                  (вне кода программы)
+    1  arch_prctl       ld-linux-x86-64                  (вне кода программы)
+    1  set_tid_address  ld-linux-x86-64                  (вне кода программы)
+    1  set_robust_list  ld-linux-x86-64                  (вне кода программы)
+    1  rseq             ld-linux-x86-64                  (вне кода программы)
+    3  mprotect         ld-linux-x86-64                  (вне кода программы)
+    1  prlimit64        ld-linux-x86-64                  (вне кода программы)
+    1  munmap           ld-linux-x86-64                  (вне кода программы)
+    1  getrandom        libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    2  brk              libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    3  openat           libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    2  read             libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    3  fstat            libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    1  getcwd           libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    9  mmap             libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    3  close            libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    2  mprotect         libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    1  munmap           libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:51
+    1  fstat            libc:__printf                    load_impl prog2.c:43 <- main prog2.c:51
+    1  ioctl            libc:__printf                    load_impl prog2.c:43 <- main prog2.c:51
+    1  write            libc:__GI__IO_fflush             main prog2.c:58
+    1  fstat            libc:fgets                       main prog2.c:60
+    2  read             libc:fgets                       main prog2.c:60
+    5  write            libc:__GI__IO_fflush             main prog2.c:94
+    1  openat           libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:67
+    1  read             libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:67
+    1  fstat            libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:67
+    1  getcwd           libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:67
+    4  mmap             libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:67
+    1  close            libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:67
+    1  mprotect         libc:___dlopen                   load_impl prog2.c:20 <- main prog2.c:67
+    2  munmap           libc:__dlclose                   load_impl prog2.c:37 <- main prog2.c:67
+    1  munmap           libc:__dlclose                   main prog2.c:97
+   80  всего

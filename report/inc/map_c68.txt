@@ -1,0 +1,94 @@
+    1  execve           ld-linux-x86-64                  (вне кода программы)
+    3  access           ld-linux-x86-64                  (вне кода программы)
+   51  read             ld-linux-x86-64                  (вне кода программы)
+    1  rt_sigaction     libc:__bsd_signal                main control.cpp:343
+    6  read             libzmq:zmq_ctx_new               main control.cpp:345
+    1  eventfd2         libzmq:zmq_ctx_new               main control.cpp:345
+  673  poll             libzmq:zmq_poll                  main control.cpp:373
+    3  read             libc:__libc_read                 main control.cpp:378
+    1  readlink         libc:__readlink                  compute_exe common.h:39 <- spawn_node common.h:58 <- cmd_create control.cpp:98
+    1  clone            libc:__GI___fork                 spawn_node common.h:61 <- cmd_create control.cpp:98 <- process_line control.cpp:180
+    1  prctl            libc:__prctl                     spawn_node common.h:63 <- cmd_create control.cpp:98 <- process_line control.cpp:180
+   36  access           libc:__access                    bound_state common.h:48 <- check_starting control.cpp:292 <- check_timers control.cpp:305
+   35  kill             libc:__GI___kill                 bound_state common.h:50 <- check_starting control.cpp:292 <- check_timers control.cpp:305
+    1  execve           libc:__GI_execve                 spawn_node common.h:69 <- cmd_create control.cpp:98 <- process_line control.cpp:180
+    2  rt_sigaction     libc:__GI___libc_sigaction       main compute.cpp:198
+    2  rt_sigaction     libc:__GI___libc_sigaction       main compute.cpp:199
+    2  rt_sigaction     libc:__bsd_signal                main compute.cpp:200
+   12  read             libzmq:zmq_ctx_new               main compute.cpp:202
+    2  eventfd2         libzmq:zmq_ctx_new               main compute.cpp:202
+    6  eventfd2         libzmq                           make_dealer common.h:24 <- main compute.cpp:203
+    2  rt_sigaction     libzmq                           make_dealer common.h:24 <- main compute.cpp:203
+    7  clone3           libc:__clone3                    (вне кода программы)
+    6  prctl            libc:__clone3                    (вне кода программы)
+    2  unlink           libc:__unlink                    main compute.cpp:204
+    2  poll             libzmq                           main compute.cpp:205
+    2  unlink           libzmq                           main compute.cpp:205
+    2  socket           libzmq                           main compute.cpp:205
+    2  bind             libzmq                           main compute.cpp:205
+    2  listen           libzmq                           main compute.cpp:205
+    3  eventfd2         libzmq                           make_dealer common.h:24 <- check_starting control.cpp:294 <- check_timers control.cpp:305
+    4  write            libzmq                           main compute.cpp:205
+  237  epoll_wait       libc:__clone3                    (вне кода программы)
+  180  poll             libc:__clone3                    (вне кода программы)
+  443  poll             libzmq:zmq_poll                  main compute.cpp:230
+   90  read             libc:__clone3                    (вне кода программы)
+   28  read             libzmq:zmq_poll                  main compute.cpp:230
+    1  rt_sigaction     libzmq                           make_dealer common.h:24 <- check_starting control.cpp:294 <- check_timers control.cpp:305
+    1  poll             libzmq                           check_starting control.cpp:295 <- check_timers control.cpp:305 <- main control.cpp:416
+    2  write            libzmq                           check_starting control.cpp:295 <- check_timers control.cpp:305 <- main control.cpp:416
+    1  write            libc:__GI__IO_fflush             out control.cpp:44 <- finish control.cpp:217 <- check_starting control.cpp:297
+    2  poll             libzmq:zmq_msg_send              send_msg proto.h:89 <- send_req control.cpp:60 <- cmd_create control.cpp:107
+    1  read             libzmq:zmq_msg_send              send_msg proto.h:89 <- send_req control.cpp:60 <- cmd_create control.cpp:107
+    2  socket           libc:__clone3                    (вне кода программы)
+    2  connect          libc:__clone3                    (вне кода программы)
+    2  accept4          libc:__clone3                    (вне кода программы)
+   82  write            libc:__clone3                    (вне кода программы)
+   88  recvfrom         libc:__clone3                    (вне кода программы)
+   76  sendto           libc:__clone3                    (вне кода программы)
+    1  readlink         libc:__readlink                  compute_exe common.h:39 <- spawn_node common.h:58 <- handle_own compute.cpp:78
+    1  clone            libc:__GI___fork                 spawn_node common.h:61 <- handle_own compute.cpp:78 <- handle_down compute.cpp:140
+    3  poll             libzmq:zmq_msg_recv              drain compute.cpp:178 <- main compute.cpp:237
+    1  prctl            libc:__prctl                     spawn_node common.h:63 <- handle_own compute.cpp:78 <- handle_down compute.cpp:140
+   24  access           libc:__access                    bound_state common.h:48 <- check_starting compute.cpp:156 <- main compute.cpp:245
+   23  kill             libc:__GI___kill                 bound_state common.h:50 <- check_starting compute.cpp:156 <- main compute.cpp:245
+    1  execve           libc:__GI_execve                 spawn_node common.h:69 <- handle_own compute.cpp:78 <- handle_down compute.cpp:140
+    1  eventfd2         libzmq                           make_dealer common.h:24 <- check_starting compute.cpp:158 <- main compute.cpp:245
+    1  poll             libzmq                           check_starting compute.cpp:159 <- main compute.cpp:245
+    2  write            libzmq                           check_starting compute.cpp:159 <- main compute.cpp:245
+    1  poll             libzmq:zmq_msg_send              send_msg proto.h:89 <- reply compute.cpp:64 <- check_starting compute.cpp:161
+   39  read             libzmq:zmq_poll                  main control.cpp:373
+    1  write            libc:__GI__IO_fflush             out control.cpp:44 <- finish control.cpp:217 <- handle_up control.cpp:282
+   39  poll             libzmq:zmq_msg_recv              main control.cpp:407
+    1  poll             libzmq:zmq_msg_send              send_msg proto.h:89 <- send_req control.cpp:60 <- cmd_exec control.cpp:130
+    1  write            libzmq:zmq_msg_send              send_msg proto.h:89 <- send_req control.cpp:60 <- cmd_exec control.cpp:130
+    1  poll             libzmq:zmq_msg_send              send_msg proto.h:89 <- cmd_heartbit control.cpp:149 <- process_line control.cpp:197
+    1  write            libc:__GI__IO_fflush             out control.cpp:44 <- cmd_heartbit control.cpp:150 <- process_line control.cpp:197
+    1  poll             libzmq:zmq_msg_send              forward_msg proto.h:137 <- handle_down compute.cpp:148 <- drain compute.cpp:182
+    1  write            libzmq:zmq_msg_send              forward_msg proto.h:137 <- handle_down compute.cpp:148 <- drain compute.cpp:182
+    1  poll             libzmq:zmq_msg_send              forward_msg proto.h:137 <- handle_down compute.cpp:132 <- drain compute.cpp:182
+   39  poll             libzmq:zmq_msg_send              send_msg proto.h:89 <- main compute.cpp:256
+   38  write            libzmq:zmq_msg_send              send_msg proto.h:89 <- main compute.cpp:256
+    1  poll             libzmq:zmq_msg_send              send_msg proto.h:89 <- handle_own compute.cpp:98 <- handle_down compute.cpp:140
+    1  write            libzmq:zmq_msg_send              send_msg proto.h:89 <- handle_own compute.cpp:98 <- handle_down compute.cpp:140
+   20  poll             libzmq:zmq_msg_send              forward_msg proto.h:137 <- main::'lambda' compute.cpp:242 <- drain compute.cpp:182
+   19  write            libzmq:zmq_msg_send              forward_msg proto.h:137 <- main::'lambda' compute.cpp:242 <- drain compute.cpp:182
+    1  poll             libzmq:zmq_msg_send              send_msg proto.h:89 <- reply compute.cpp:64 <- main compute.cpp:250
+    1  write            libzmq:zmq_msg_send              send_msg proto.h:89 <- reply compute.cpp:64 <- main compute.cpp:250
+   19  poll             libzmq:zmq_msg_recv              drain compute.cpp:178 <- main compute.cpp:242
+    1  write            libc:__GI__IO_fflush             out control.cpp:44 <- finish control.cpp:234 <- handle_up control.cpp:282
+    1  write            libzmq:zmq_close                 cmd_remove control.cpp:115 <- process_line control.cpp:184 <- main control.cpp:354
+    1  kill             libc:__GI___kill                 cmd_remove control.cpp:117 <- process_line control.cpp:184 <- main control.cpp:354
+    1  write            libc:__GI__IO_fflush             out control.cpp:44 <- cmd_remove control.cpp:119 <- process_line control.cpp:184
+    2  write            libzmq:zmq_ctx_term              cleanup control.cpp:332 <- main control.cpp:419
+    1  write            libzmq:zmq_close                 main compute.cpp:262
+    4  write            libzmq:zmq_ctx_term              main compute.cpp:264
+    1  poll             libzmq:zmq_ctx_term              cleanup control.cpp:332 <- main control.cpp:419
+    1  read             libzmq:zmq_ctx_term              cleanup control.cpp:332 <- main control.cpp:419
+    1  write            libzmq:zmq_poll                  main compute.cpp:230
+    2  poll             libzmq:zmq_ctx_term              main compute.cpp:264
+    2  read             libzmq:zmq_ctx_term              main compute.cpp:264
+    2  unlink           libc:__unlink                    main compute.cpp:265
+    1  write            libzmq:zmq_close                 main compute.cpp:263
+    1  unlink           libc:__unlink                    cleanup control.cpp:337 <- main control.cpp:419
+ 2418  всего

@@ -148,8 +148,9 @@ escape-последовательностей на экран), \texttt{ioctl} (
     \texttt{SIGINT}, \texttt{SIGTERM}, \texttt{SIGTSTP}; вокруг каждой перерисовки
     \texttt{SIGTSTP} временно ставится в \texttt{SIG\_IGN}, чтобы \texttt{\^{}Z}
     не прервал вывод на середине \\ \hline
-  \texttt{rt\_sigprocmask} & 8 & блокировка \texttt{SIGWINCH} на время чтения и
-    записи файла \\ \hline
+  \texttt{rt\_sigprocmask} & 8 & 6~-- блокировка \texttt{SIGWINCH} на время
+    открытия файла (для чтения и для записи) и его чтения; 2~-- внутри
+    \texttt{sigaction(SIGABRT)} в glibc \\ \hline
   \multicolumn{3}{|l|}{\textit{7. Работа с редактируемым файлом}} \\ \hline
   \texttt{newfstatat}, \texttt{getcwd}, \texttt{readlink}, \texttt{access} & $\sim$15 &
     проверка, что файл существует и обычный, построение полного пути
@@ -235,12 +236,91 @@ ioctl(1, TCSETSW, {c_iflag=ICRNL|IXON, ..., c_lflag=ISIG|ICANON|ECHO|ECHOE|ECHOK
 exit_group(0)                   = ?
 \end{terminal}
 
+\subsection{Привязка вызовов к коду nano}
+
+Чтобы связать вызов с местом в программе, трасса снята повторно с ключом
+\texttt{-k}: после каждого системного вызова \texttt{strace} печатает стек
+вызовов процесса. Пакетный \texttt{/usr/bin/nano} собран без отладочной
+информации, поэтому символы взяты с сервера \texttt{debuginfod.debian.net} по
+BuildID \texttt{4b17de77...} (той же сборки), а строки сверены с исходниками
+пакета \texttt{nano 8.4-1+deb13u1}.
+
+\begin{terminal}
+python3 scripts/drive_nano.py nano.k -k
+python3 scripts/codemap.py nano.k /usr/bin/nano=nano.debug
+\end{terminal}
+
+Скрипт \texttt{codemap.py} переводит адреса кадров в «функция файл:строка»
+утилитой \texttt{llvm-symbolizer} и суммирует вызовы с одинаковым путём. Пример для
+\texttt{openat} при сохранении:
+
+\begin{terminal}
+openat(AT_FDCWD, "note.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3
+ > libc.so.6(__libc_open64+0x4d) [0x10347d]
+ > /usr/bin/nano() [0x10e09]      write_file          files.c:1865
+ > /usr/bin/nano() [0x11d2a]      write_it_out        files.c:2363
+ > /usr/bin/nano() [0x12234]      do_writeout         files.c:2370
+ > /usr/bin/nano() [0x20c83]      process_a_keystroke nano.c:1711
+ > /usr/bin/nano() [0x7bd2]       main                nano.c:2723
+\end{terminal}
+
+Повторный запуск дал те же 370 вызовов, все они распределены по участкам кода.
+Участки идут в порядке выполнения; полная карта с путями вызова~-- в приложении~В.
+
+\input{inc/code_nano}
+
+Соответствие видно и в самих исходниках. Сохранение файла,
+\texttt{write\_file} (\texttt{files.c}; строки приведены выборочно, справа~--
+системный вызов из трассы):
+
+\begin{code}[fontsize=\footnotesize]
+1859  block_sigwinch(TRUE);                 // rt_sigprocmask(SIG_BLOCK, [WINCH])
+1861  install_handler_for_Ctrl_C();         // ioctl x4, rt_sigaction(SIGINT)
+1865  descriptor = open(realname, O_WRONLY | O_CREAT | ((method == APPEND) ?
+1866        O_APPEND : (normal ? O_TRUNC : O_EXCL)), permissions);     // openat
+1870  restore_handler_for_Ctrl_C();         // rt_sigaction(SIGINT), ioctl x4
+1871  block_sigwinch(FALSE);                // rt_sigprocmask(SIG_UNBLOCK, [WINCH])
+1887  thefile = fdopen(descriptor, ...);    // fcntl(3, F_GETFL)
+1897  statusbar(_("Writing..."));           // write(1, ...) x3, rt_sigaction x2
+1905  wrote = fwrite(line->data, 1, data_len, thefile);        // fstat(3)
+1975  if (fflush(thefile) != 0 ||           // write(3, ..., 41)
+              fsync(fileno(thefile)) != 0)  // fsync(3)
+1992  if (fclose(thefile) != 0) {           // close(3)
+\end{code}
+
+Ввод с клавиатуры, \texttt{read\_keys\_from} (\texttt{winio.c}):
+
+\begin{code}[fontsize=\footnotesize]
+ 192  doupdate();                  // write(1, ...): вывести изменения экрана
+ 196  curs_set(1);                 // write(1, ...): показать курсор
+ 211  input = wgetch(frame);       // read(0, ..., 1): ждать первый байт
+ 251  curs_set(0);                 // write(1, ...): скрыть курсор
+ 285  while (TRUE) {
+ 290      input = wgetch(frame);   // poll(fd=0, 0 мс), затем read(0, ..., 1)
+ 293      if (input == ERR)        // poll вернул 0: ввода больше нет
+ 294          break;
+\end{code}
+
+Отсюда виден источник самых частых вызовов: \texttt{write} и
+\texttt{rt\_sigaction} дают \texttt{doupdate}/\texttt{wrefresh} ncurses, пара
+\texttt{poll}+\texttt{read}~-- цикл в строке 290, а \texttt{ioctl}~--
+\texttt{initscr} (16 вызовов) и переключение \texttt{\^{}C} вокруг
+работы с файлом (24 вызова в функциях
+\texttt{install\_\allowbreak handler\_\allowbreak for\_\allowbreak Ctrl\_\allowbreak C} и \texttt{restore\_\allowbreak handler\_\allowbreak for\_\allowbreak Ctrl\_\allowbreak C}).
+
 % ------------------------------------------------------------------------
 \section{Системные вызовы в лабораторных работах курса}
 
 Ниже для каждой работы курса~-- ключевые системные вызовы и подтверждение
 трассой, что они соответствуют заданию и варианту. Полные трассы приведены
 в отчётах соответствующих работ, сводки \texttt{strace -c}~-- в приложении~Б.
+
+Таблицы привязки к коду построены тем же способом, что и для nano:
+\texttt{strace -f -k} и \texttt{codemap.py}. Программы для этого пересобраны с
+\texttt{-O0 -g}, чтобы встраивание функций не скрывало места вызова. В ЛР №2--5
+число вызовов каждого вида совпало со сводками приложения~Б. Стрелка
+$\leftarrow$ ведёт от функции с вызовом к месту, откуда она вызвана. Полные
+карты~-- в приложении~В.
 
 \subsection{ЛР №2. Процессы и каналы (вариант 16)}
 
@@ -266,6 +346,8 @@ exit_group(0)                   = ?
 вызовом \texttt{dup2}. \texttt{pselect6} снимает взаимоблокировку при
 одновременной записи в \texttt{pipe1} и чтении \texttt{pipe2}, закрытие
 \texttt{pipe1} даёт ребёнку EOF, \texttt{wait4} собирает его код завершения.
+
+\input{inc/code_c2}
 
 \subsection{ЛР №3. Потоки (вариант 17)}
 
@@ -304,6 +386,15 @@ PROT\_NONE} + \texttt{mprotect} всего, кроме первой страни
 Замер времени \texttt{clock\_gettime} в трассе не виден: он выполняется
 в vDSO без входа в ядро.
 
+\input{inc/code_c3}
+
+Звёздочка: \texttt{clone3} в glibc~-- ассемблерная обёртка, на ней стек
+обрывается. Место установлено по соседним вызовам того же потока:
+\texttt{mmap} и \texttt{mprotect} стека до него и \texttt{rt\_sigprocmask}
+после него сделаны внутри \texttt{pthread\_create} в строке 117; всего 3 вызова.
+Число \texttt{futex} зависит от порядка прихода потоков к барьеру и от того,
+завершились ли они до \texttt{pthread\_join}.
+
 \subsection{ЛР №4. Отображаемые файлы и сигналы (вариант 16)}
 
 Задание то же, что в ЛР №2, но обмен через memory-mapped file и сигналы.
@@ -331,6 +422,8 @@ PROT\_NONE} + \texttt{mprotect} всего, кроме первой страни
 вводе. Синхронизация~-- пинг-понг \texttt{kill(SIGUSR1)}/\texttt{rt\_sigsuspend}
 (в сводке по 7 \texttt{kill}, \texttt{rt\_sigsuspend} и \texttt{rt\_sigreturn}~--
 по одному на каждый обработанный сигнал); маска блокируется до \texttt{clone}, чтобы не потерять сигнал.
+
+\input{inc/code_c4}
 
 \subsection{ЛР №5. Динамические библиотеки (вариант 31)}
 
@@ -360,6 +453,13 @@ write(1, "E(10) = 2.7182817\n", 18)     = 18
 двух реализаций ($(1+1/x)^x$ и ряд Тейлора) различаются, что подтверждает
 смену библиотеки.
 
+\input{inc/code_c5b}
+
+В программе №1 загрузке \texttt{libimpl1.so} не соответствует ни одна строка
+\texttt{prog1.c}: все \texttt{openat} и \texttt{mmap} библиотеки делает
+\texttt{ld.so} до \texttt{main}. Вызов \texttt{E(x)} в обеих программах
+системных вызовов не порождает.
+
 \subsection{ЛР №6--8. Распределённая система на ZeroMQ (вариант 24)}
 
 Задание: дерево вычислительных узлов (топология~2), поиск подстроки
@@ -388,10 +488,28 @@ write(1, "E(10) = 2.7182817\n", 18)     = 18
 и \texttt{std::async}~-- 7 вызовов \texttt{clone3}, их события~--
 \texttt{epoll\_wait} и \texttt{eventfd2}. Асинхронный ввод~-- \texttt{poll}
 по сокетам и \texttt{stdin} (932 вызова: самый частый вызов курса).
-\texttt{heartbit}~-- периодические \texttt{sendto} и \texttt{clock\_nanosleep};
+\texttt{heartbit}~-- периодические \texttt{sendto} по тайм-ауту \texttt{zmq\_poll};
+\texttt{clock\_nanosleep}~-- пауза 1~мс внутри \texttt{zmq\_poll} с пустым набором
+сокетов, пока запускается первый узел, и \texttt{usleep} перед выходом;
 \texttt{kill(pid, 0)}~-- проверка, жив ли процесс узла. \texttt{prctl(PR\_SET\_PDEATHSIG)}
 гарантирует, что после \texttt{kill -9} родителя дочерние узлы не останутся
 сиротами.
+
+\input{inc/code_c68}
+
+Звёздочка: вызов выполняет другой поток, поэтому в стеке нет кода программы, а
+в таблице указана строка, которая его инициирует. \texttt{zmq\_connect},
+\texttt{zmq\_msg\_send} и \texttt{zmq\_msg\_recv} в вызвавшем потоке работают с
+очередью и будят фоновый поток ZeroMQ записью в \texttt{eventfd}; сами
+\texttt{connect}, \texttt{accept4}, \texttt{sendto} и \texttt{recvfrom} делает
+фоновый поток. Из 7 \texttt{clone3} один~-- \texttt{std::async} (поиск
+подстроки), шесть~-- потоки ZeroMQ, по два на процесс: их запускает первый
+\texttt{zmq\_socket} (\texttt{make\_dealer}, \texttt{common.h:24}).
+
+Для этой трассы тайм-ауты запуска узла и ответа увеличены до 30~с: снятие стека
+замедляет программу, и узел не успевал стартовать за штатные 500~мс. Поэтому
+числа \texttt{poll}, \texttt{access} и \texttt{kill(pid, 0)} здесь отличаются от
+приложения~Б~-- они зависят от времени ожидания.
 
 % ------------------------------------------------------------------------
 \section{Сводная аналитика}
@@ -476,6 +594,10 @@ write(1, "E(10) = 2.7182817\n", 18)     = 18
 \texttt{ioctl}, \texttt{read}/\texttt{poll}, \texttt{rt\_sigaction}), сама работа
 с файлом~-- около десятка вызовов: \texttt{openat}/\texttt{read} при открытии,
 \texttt{openat(O\_TRUNC)}/\texttt{write}/\texttt{fsync} при сохранении.
+Каждый вызов привязан к участку кода по стеку (\texttt{strace -k}): например,
+сохранение~-- это \texttt{write\_file} (\texttt{files.c:1791--2067}), ввод~--
+\texttt{read\_keys\_from} (\texttt{winio.c:192--290}). Для программ курса так же
+указаны строки исходного кода, из которых сделан каждый ключевой вызов.
 
 Для лабораторных работ №2--8 показано, что ключевые системные вызовы
 соответствуют варианту: каналы~-- \texttt{pipe2}/\texttt{dup2}/\texttt{pselect6},
@@ -521,6 +643,40 @@ write(1, "E(10) = 2.7182817\n", 18)     = 18
 
 \begin{listingblock}{ЛР №6--8: strace -f -c ./control}
 \inputterminal{inc/count_c68.txt}
+\end{listingblock}
+
+\appendixsection{В}{Карты «системный вызов~-- код»}
+
+Формат строки: число вызовов, вызов, библиотечная функция, через которую он
+сделан, и до трёх ближайших кадров программы. «Вне кода программы»~-- загрузчик
+\texttt{ld.so}, служебные потоки и участки, где стек обрывается в libc.
+
+\begin{listingblock}{nano}
+\inputterminal[fontsize=\scriptsize]{inc/map_nano.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №2: parent и child}
+\inputterminal[fontsize=\scriptsize]{inc/map_c2.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №3: minmax}
+\inputterminal[fontsize=\scriptsize]{inc/map_c3.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №4: parent и child}
+\inputterminal[fontsize=\scriptsize]{inc/map_c4.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №5: prog1}
+\inputterminal[fontsize=\scriptsize]{inc/map_c5a.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №5: prog2}
+\inputterminal[fontsize=\scriptsize]{inc/map_c5b.txt}
+\end{listingblock}
+
+\begin{listingblock}{ЛР №6--8: control и compute (фильтр по вызовам обмена, процессов и ожидания)}
+\inputterminal[fontsize=\scriptsize]{inc/map_c68.txt}
 \end{listingblock}
 
 \end{document}

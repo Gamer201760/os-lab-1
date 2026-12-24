@@ -1,0 +1,16 @@
+\begin{longtable}{|P{2.6cm}|P{0.9cm}|P{4.8cm}|P{5.5cm}|}
+  \caption{ЛР №5: вызовы и строки \texttt{prog2.c}}\\ \hline
+  \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endfirsthead
+  \hline \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endhead
+  \texttt{openat} & 3 & \texttt{load\_\allowbreak{}impl prog2.\allowbreak{}c:\allowbreak{}20} $\leftarrow$ \texttt{main prog2.\allowbreak{}c:\allowbreak{}51} & \texttt{void *h = dlopen(\allowbreak{}LIBS[idx],\allowbreak{} RTLD\_\allowbreak{}LAZY);} \\ \hline
+  \texttt{mmap} & 9 & \texttt{load\_\allowbreak{}impl prog2.\allowbreak{}c:\allowbreak{}20} $\leftarrow$ \texttt{main prog2.\allowbreak{}c:\allowbreak{}51} & \texttt{void *h = dlopen(\allowbreak{}LIBS[idx],\allowbreak{} RTLD\_\allowbreak{}LAZY);} \\ \hline
+  \texttt{mprotect} & 2 & \texttt{load\_\allowbreak{}impl prog2.\allowbreak{}c:\allowbreak{}20} $\leftarrow$ \texttt{main prog2.\allowbreak{}c:\allowbreak{}51} & \texttt{void *h = dlopen(\allowbreak{}LIBS[idx],\allowbreak{} RTLD\_\allowbreak{}LAZY);} \\ \hline
+  \texttt{read} & 2 & \texttt{main prog2.\allowbreak{}c:\allowbreak{}60} & \texttt{fgets(\allowbreak{}line,\allowbreak{} sizeof(\allowbreak{}line),\allowbreak{} stdin)} \\ \hline
+  \texttt{openat} & 1 & \texttt{load\_\allowbreak{}impl prog2.\allowbreak{}c:\allowbreak{}20} $\leftarrow$ \texttt{main prog2.\allowbreak{}c:\allowbreak{}67} & \texttt{void *h = dlopen(\allowbreak{}LIBS[idx],\allowbreak{} RTLD\_\allowbreak{}LAZY);} \\ \hline
+  \texttt{mmap} & 4 & \texttt{load\_\allowbreak{}impl prog2.\allowbreak{}c:\allowbreak{}20} $\leftarrow$ \texttt{main prog2.\allowbreak{}c:\allowbreak{}67} & \texttt{void *h = dlopen(\allowbreak{}LIBS[idx],\allowbreak{} RTLD\_\allowbreak{}LAZY);} \\ \hline
+  \texttt{munmap} & 2 & \texttt{load\_\allowbreak{}impl prog2.\allowbreak{}c:\allowbreak{}37} $\leftarrow$ \texttt{main prog2.\allowbreak{}c:\allowbreak{}67} & \texttt{dlclose(\allowbreak{}handle)} \\ \hline
+  \texttt{write} & 5 & \texttt{main prog2.\allowbreak{}c:\allowbreak{}94} & \texttt{fflush(\allowbreak{}stdout);} \\ \hline
+  \texttt{munmap} & 1 & \texttt{main prog2.\allowbreak{}c:\allowbreak{}97} & \texttt{dlclose(\allowbreak{}handle)} \\ \hline
+\end{longtable}

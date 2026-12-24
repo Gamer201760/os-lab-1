@@ -1,0 +1,27 @@
+    1  execve           ld-linux-x86-64                  (вне кода программы)
+    1  brk              ld-linux-x86-64                  (вне кода программы)
+   16  mmap             ld-linux-x86-64                  (вне кода программы)
+    1  readlinkat       ld-linux-x86-64                  (вне кода программы)
+    1  access           ld-linux-x86-64                  (вне кода программы)
+    7  openat           ld-linux-x86-64                  (вне кода программы)
+    2  newfstatat       ld-linux-x86-64                  (вне кода программы)
+    3  read             ld-linux-x86-64                  (вне кода программы)
+    4  fstat            ld-linux-x86-64                  (вне кода программы)
+    4  close            ld-linux-x86-64                  (вне кода программы)
+    2  pread64          ld-linux-x86-64                  (вне кода программы)
+    1  arch_prctl       ld-linux-x86-64                  (вне кода программы)
+    1  set_tid_address  ld-linux-x86-64                  (вне кода программы)
+    1  set_robust_list  ld-linux-x86-64                  (вне кода программы)
+    1  rseq             ld-linux-x86-64                  (вне кода программы)
+    5  mprotect         ld-linux-x86-64                  (вне кода программы)
+    1  prlimit64        ld-linux-x86-64                  (вне кода программы)
+    1  munmap           ld-linux-x86-64                  (вне кода программы)
+    1  fstat            libc:__GI__IO_puts               main prog1.c:9
+    1  ioctl            libc:__GI__IO_puts               main prog1.c:9
+    1  getrandom        libc:__GI__IO_puts               main prog1.c:9
+    2  brk              libc:__GI__IO_puts               main prog1.c:9
+    1  write            libc:__GI__IO_fflush             main prog1.c:12
+    1  fstat            libc:fgets                       main prog1.c:14
+    2  read             libc:fgets                       main prog1.c:14
+    2  write            libc:__GI__IO_fflush             main prog1.c:47
+   64  всего

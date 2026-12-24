@@ -1,0 +1,56 @@
+    1  execve           ld-linux-x86-64                  (вне кода программы)
+    2  brk              ld-linux-x86-64                  (вне кода программы)
+   16  mmap             ld-linux-x86-64                  (вне кода программы)
+    2  access           ld-linux-x86-64                  (вне кода программы)
+    4  openat           ld-linux-x86-64                  (вне кода программы)
+    4  fstat            ld-linux-x86-64                  (вне кода программы)
+    4  close            ld-linux-x86-64                  (вне кода программы)
+    2  read             ld-linux-x86-64                  (вне кода программы)
+    4  pread64          ld-linux-x86-64                  (вне кода программы)
+    2  arch_prctl       ld-linux-x86-64                  (вне кода программы)
+    2  set_tid_address  ld-linux-x86-64                  (вне кода программы)
+    2  set_robust_list  ld-linux-x86-64                  (вне кода программы)
+    2  rseq             ld-linux-x86-64                  (вне кода программы)
+    6  mprotect         ld-linux-x86-64                  (вне кода программы)
+    2  prlimit64        ld-linux-x86-64                  (вне кода программы)
+    2  munmap           ld-linux-x86-64                  (вне кода программы)
+   11  read             libc:__libc_read                 main main.c:36
+    1  pipe2            libc:__GI___pipe                 main main.c:50
+    1  pipe2            libc:__GI___pipe                 main main.c:53
+    3  rt_sigprocmask   libc:__GI___fork                 main main.c:55
+    1  clone            libc:__GI___fork                 main main.c:55
+    1  set_robust_list  libc:__GI___fork                 main main.c:55
+    1  close            libc:__libc_close                sclose main.c:21 <- main main.c:71
+    1  close            libc:__libc_close                sclose main.c:21 <- main main.c:72
+    1  getpid           libc:__GI___getpid               main main.c:74
+    1  close            libc:__libc_close                sclose main.c:21 <- main main.c:59
+    1  fstat            libc:__printf                    main main.c:74
+    1  close            libc:__libc_close                sclose main.c:21 <- main main.c:60
+    1  ioctl            libc:__printf                    main main.c:74
+    1  dup2             libc:__GI___dup2                 mydup main.c:26 <- main main.c:62
+    1  getrandom        libc:__printf                    main main.c:74
+    1  close            libc:__libc_close                mydup main.c:27 <- main main.c:62
+    2  brk              libc:__printf                    main main.c:74
+    1  dup2             libc:__GI___dup2                 mydup main.c:26 <- main main.c:63
+    1  close            libc:__libc_close                mydup main.c:27 <- main main.c:63
+    1  write            libc:__GI__IO_fflush             main main.c:75
+    1  execve           libc:__GI_execve                 main main.c:66
+    5  pselect6         libc:__GI___select               main main.c:112
+    2  read             libc:__libc_read                 main main.c:115
+    1  write            libc:__GI___write                main main.c:122
+    1  close            libc:__libc_close                sclose main.c:21 <- main main.c:90
+    1  fcntl            libc:__GI___fcntl                main child.c:30
+    1  openat           libc:__libc_open64               main child.c:34
+    1  dup2             libc:__GI___dup2                 mydup child.c:10 <- main child.c:36
+    1  close            libc:__libc_close                mydup child.c:11 <- main child.c:36
+    1  getrandom        libc:__GI___getdelim             main child.c:42
+    2  brk              libc:__GI___getdelim             main child.c:42
+    1  fstat            libc:__GI___getdelim             main child.c:42
+    2  read             libc:__GI___getdelim             main child.c:42
+    2  write            libc:__GI___write                write_all child.c:17 <- main child.c:48
+    1  write            libc:__dprintf                   main child.c:50
+    2  read             libc:__libc_read                 main main.c:128
+    1  write            libc:__GI___write                write_all main.c:14 <- main main.c:131
+    1  close            libc:__libc_close                sclose main.c:21 <- main main.c:130
+    1  wait4            libc:__GI___wait4                main main.c:134
+  118  всего

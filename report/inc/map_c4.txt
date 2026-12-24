@@ -1,0 +1,59 @@
+    1  execve           ld-linux-x86-64                  (вне кода программы)
+    2  brk              ld-linux-x86-64                  (вне кода программы)
+   16  mmap             ld-linux-x86-64                  (вне кода программы)
+    2  access           ld-linux-x86-64                  (вне кода программы)
+    4  openat           ld-linux-x86-64                  (вне кода программы)
+    4  fstat            ld-linux-x86-64                  (вне кода программы)
+    4  close            ld-linux-x86-64                  (вне кода программы)
+    2  read             ld-linux-x86-64                  (вне кода программы)
+    4  pread64          ld-linux-x86-64                  (вне кода программы)
+    2  arch_prctl       ld-linux-x86-64                  (вне кода программы)
+    2  set_tid_address  ld-linux-x86-64                  (вне кода программы)
+    2  set_robust_list  ld-linux-x86-64                  (вне кода программы)
+    2  rseq             ld-linux-x86-64                  (вне кода программы)
+    6  mprotect         ld-linux-x86-64                  (вне кода программы)
+    2  prlimit64        ld-linux-x86-64                  (вне кода программы)
+    2  munmap           ld-linux-x86-64                  (вне кода программы)
+   11  read             libc:__libc_read                 main main.c:36
+    1  getpid           libc:__GI___getpid               main main.c:50
+    1  openat           libc:__shm_open                  main main.c:52
+    1  ftruncate        libc:__ftruncate64               main main.c:55
+    1  mmap             libc:__GI___mmap64               main main.c:61
+    1  close            libc:__libc_close                main main.c:68
+    1  rt_sigprocmask   libc:__GI___sigprocmask          main main.c:76
+    1  rt_sigaction     libc:__GI___libc_sigaction       main main.c:86
+    1  rt_sigaction     libc:__GI___libc_sigaction       main main.c:88
+    3  rt_sigprocmask   libc:__GI___fork                 main main.c:90
+    1  clone            libc:__GI___fork                 main main.c:90
+    1  getpid           libc:__GI___getpid               main main.c:105
+    1  set_robust_list  libc:__GI___fork                 main main.c:90
+    1  fstat            libc:__printf                    main main.c:104
+    1  ioctl            libc:__printf                    main main.c:104
+    1  getrandom        libc:__printf                    main main.c:104
+    2  brk              libc:__printf                    main main.c:104
+    1  execve           libc:__GI_execve                 main main.c:99
+    1  write            libc:__GI__IO_fflush             main main.c:106
+    1  fstat            libc:__GI___getdelim             main main.c:117
+    2  read             libc:__GI___getdelim             main main.c:117
+    3  kill             libc:__GI___kill                 main main.c:127
+    1  openat           libc:__shm_open                  main child.c:31
+    1  mmap             libc:__GI___mmap64               main child.c:34
+    1  close            libc:__libc_close                main child.c:37
+    1  openat           libc:__libc_open64               main child.c:39
+    1  rt_sigaction     libc:__GI___libc_sigaction       main child.c:46
+    1  rt_sigprocmask   libc:__GI___sigprocmask          main child.c:49
+    1  getppid          libc:__GI_getppid                main child.c:52
+    4  rt_sigsuspend    libc:__GI___sigsuspend           main child.c:57
+    4  rt_sigreturn     libc:__GI___sigsuspend           main child.c:57
+    2  write            libc:__GI___write                write_all child.c:19 <- main child.c:74
+    3  kill             libc:__GI___kill                 main child.c:83
+    3  rt_sigsuspend    libc:__GI___sigsuspend           main main.c:130
+    3  rt_sigreturn     libc:__GI___sigsuspend           main main.c:130
+    1  write            libc:__GI___write                write_all main.c:24 <- main main.c:140
+    1  kill             libc:__GI___kill                 main main.c:147
+    1  close            libc:__libc_close                main child.c:86
+    1  munmap           libc:__GI___munmap               main child.c:87
+    1  wait4            libc:__GI___wait4                main main.c:150
+    1  munmap           libc:__GI___munmap               main main.c:152
+    1  unlink           libc:__shm_unlink                main main.c:153
+  128  всего

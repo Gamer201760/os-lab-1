@@ -1,0 +1,15 @@
+\begin{longtable}{|P{2.6cm}|P{0.9cm}|P{4.8cm}|P{5.5cm}|}
+  \caption{ЛР №3: вызовы и строки \texttt{main.c}}\\ \hline
+  \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endfirsthead
+  \hline \thead{Вызов} & \thead{Число} & \thead{Место в коде} & \thead{Строка кода} \\ \hline
+  \endhead
+  \texttt{mmap} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}86} & \texttt{int *array = malloc(\allowbreak{}n * sizeof(\allowbreak{}*array));} \\ \hline
+  \texttt{mmap} & 3 & \texttt{main main.\allowbreak{}c:\allowbreak{}117} & \texttt{check(\allowbreak{}pthread\_\allowbreak{}create(\allowbreak{}\&ids[i],\allowbreak{} NULL,\allowbreak{} worker,\allowbreak{} \&tasks[i]),\allowbreak{} \textquotedbl{}pthread\_\allowbreak{}create\textquotedbl{});} \\ \hline
+  \texttt{mprotect} & 3 & \texttt{main main.\allowbreak{}c:\allowbreak{}117} & \texttt{check(\allowbreak{}pthread\_\allowbreak{}create(\allowbreak{}\&ids[i],\allowbreak{} NULL,\allowbreak{} worker,\allowbreak{} \&tasks[i]),\allowbreak{} \textquotedbl{}pthread\_\allowbreak{}create\textquotedbl{});} \\ \hline
+  \texttt{clone3} & * & \texttt{main main.\allowbreak{}c:\allowbreak{}117} & \texttt{check(\allowbreak{}pthread\_\allowbreak{}create(\allowbreak{}\&ids[i],\allowbreak{} NULL,\allowbreak{} worker,\allowbreak{} \&tasks[i]),\allowbreak{} \textquotedbl{}pthread\_\allowbreak{}create\textquotedbl{});} \\ \hline
+  \texttt{futex} & 3 & \texttt{wait\_\allowbreak{}start main.\allowbreak{}c:\allowbreak{}54} $\leftarrow$ \texttt{worker main.\allowbreak{}c:\allowbreak{}60} & \texttt{int error = pthread\_\allowbreak{}barrier\_\allowbreak{}wait(\allowbreak{}barrier);} \\ \hline
+  \texttt{futex} & 1 & \texttt{wait\_\allowbreak{}start main.\allowbreak{}c:\allowbreak{}54} $\leftarrow$ \texttt{main main.\allowbreak{}c:\allowbreak{}127} & \texttt{int error = pthread\_\allowbreak{}barrier\_\allowbreak{}wait(\allowbreak{}barrier);} \\ \hline
+  \texttt{futex} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}130} & \texttt{check(\allowbreak{}pthread\_\allowbreak{}join(\allowbreak{}ids[i],\allowbreak{} NULL),\allowbreak{} \textquotedbl{}pthread\_\allowbreak{}join\textquotedbl{});} \\ \hline
+  \texttt{munmap} & 1 & \texttt{main main.\allowbreak{}c:\allowbreak{}151} & \texttt{free(\allowbreak{}array);} \\ \hline
+\end{longtable}

@@ -1,9 +1,9 @@
 import os, pty, sys, time, fcntl, termios, struct
-out = sys.argv[1]
+out, extra = sys.argv[1], sys.argv[2:]   # extra -- доп. ключи strace, например -k
 pid, fd = pty.fork()
 if pid == 0:
     os.environ["TERM"] = "xterm-256color"
-    os.execvp("strace", ["strace", "-f", "-s", "64", "-C", "-o", out, "nano", "--ignorercfiles", "note.txt"])
+    os.execvp("strace", ["strace", *extra, "-f", "-s", "64", "-C", "-o", out, "nano", "--ignorercfiles", "note.txt"])
 fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 def drain(t):
     end = time.time() + t
